@@ -489,6 +489,84 @@
         </div>
       </div>
 
+    <!-- ============ PITCH / PRESENTER MODULE ============ -->
+    <style>
+      .pbmod{border:1px dashed var(--line,#2a2f45);border-radius:14px;padding:16px 18px;margin-top:6px;background:rgba(0,74,237,.03)}
+      .pbmod-toggle{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14px}
+      .pbmod-toggle input{margin-top:3px;width:16px;height:16px}
+      .pbmod .pbfield{margin-top:14px}
+      .pbmod .pbfield>label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+      .pbmod .pbfield small{font-weight:400;color:var(--muted)}
+      .pbgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      @media(max-width:640px){.pbgrid{grid-template-columns:1fr}}
+      .audlist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      @media(max-width:640px){.audlist{grid-template-columns:1fr}}
+      .auditem{display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid var(--line,#2a2f45);border-radius:9px;padding:7px 10px}
+      .auditem .audchk{display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;flex:1}
+      .auditem select{font-size:12px;padding:3px 5px;border-radius:6px;max-width:135px}
+      .audother{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+      .audother input[type=text]{flex:1;min-width:160px}
+      .pbadv{margin-top:14px}
+      .pbadv summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
+      .pbadv[open] summary{margin-bottom:10px}
+    </style>
+    <div class="field pbmod">
+      <label class="pbmod-toggle">
+        <input type="checkbox" id="pbEnable" onchange="onPbToggle()">
+        <span><b>🎤 Thêm "Định hướng trình bày" cho người pitch</b> <small>— tùy chọn. Tạo thêm bản hướng dẫn NỘI BỘ cho người thuyết trình &amp; tùy biến proposal theo người nghe. Không tích thì báo cáo chạy y như cũ.</small></span>
+      </label>
+      <div id="pbOpts" style="display:none">
+        <div class="shint" style="margin-top:12px">Điền thông tin buổi trình bày → hệ thống (1) <b>tùy biến proposal cho khách</b> theo người nghe &amp; ngành, và (2) sinh riêng bản <b>"Định hướng cho người thuyết trình"</b> (chỉ bạn thấy).</div>
+
+        <div class="pbfield">
+          <label>Người nghe buổi trình bày <small>(chọn nhiều — mỗi vai chọn mức hiểu SEO)</small></label>
+          <div class="audlist" id="audList"></div>
+          <div class="audother">
+            <label style="display:flex;align-items:center;gap:7px;font-size:13px"><input type="checkbox" id="audOtherOn" onchange="syncAudOther()"> Vai khác:</label>
+            <input type="text" id="audOtherTxt" placeholder="vd: Hội đồng quản trị, Nhà đầu tư…" disabled>
+            <select id="audOtherLvl" disabled></select>
+          </div>
+        </div>
+
+        <div class="pbgrid" style="margin-top:14px">
+          <div class="pbfield" style="margin-top:0">
+            <label>Ngành của công ty</label>
+            <select id="pbIndustry" onchange="syncIndustryOther()"></select>
+            <input type="text" id="pbIndustryOther" placeholder="Nhập ngành…" style="display:none;margin-top:8px">
+          </div>
+          <div class="pbfield" style="margin-top:0">
+            <label>Mục tiêu buổi trình bày</label>
+            <select id="pbGoal"></select>
+          </div>
+        </div>
+
+        <details class="pbadv">
+          <summary>⚙️ Tùy chọn nâng cao (thời lượng, CTA)</summary>
+          <div class="pbgrid">
+            <div class="pbfield" style="margin-top:0">
+              <label>Thời lượng trình bày</label>
+              <select id="pbDur"></select>
+            </div>
+            <div class="pbfield" style="margin-top:0">
+              <label>Hành động mong muốn sau buổi (CTA)</label>
+              <input type="text" id="pbCta" placeholder="vd: Duyệt ngân sách SEO quý tới / Ký hợp đồng triển khai">
+            </div>
+          </div>
+        </details>
+
+        <div class="pbfield">
+          <label>Bộ máy sinh nội dung cho phần này <small>(chọn thủ công — không tự động)</small></label>
+          <div class="methodrow">
+            <label class="mopt"><input type="radio" name="pbengine" value="rule" checked onchange="onPbEngine()">
+              <span>Rule-based <small>— miễn phí, chạy ngay, không cần key.</small></span></label>
+            <label class="mopt"><input type="radio" name="pbengine" value="claude" onchange="onPbEngine()">
+              <span>Claude AI <small>— insight sắc hơn, cần API key (dùng chung ô key ở phần trên).</small></span></label>
+          </div>
+          <span class="hint" id="pbEngineHint" style="display:block;margin-top:6px"></span>
+        </div>
+      </div>
+    </div>
+
     <div class="actions">
       <button class="btn" id="genBtn">⚡ Tạo báo cáo</button>
       <button class="btn ghost" id="dlBtn" style="display:none">⬇ Tải báo cáo HTML</button>
@@ -623,10 +701,14 @@ function syncSelectAll(){
 renderSeclist();
 
 /* ---------------- Phương pháp (rule vs Claude) + lưu key ---------------- */
-function onMethod(){
-  const m=((document.querySelector('input[name=method]:checked')||{}).value)||'rule';
-  const o=$('#claudeOpts'); if(o)o.style.display=m==='claude'?'block':'none';
-  const k=$('#apiKey'); if(k)k.required=(m==='claude');
+function onMethod(){ syncClaudeBox(); }
+function syncClaudeBox(){
+  const mainClaude=((document.querySelector('input[name=method]:checked')||{}).value)==='claude';
+  const pbClaude=((document.querySelector('input[name=pbengine]:checked')||{}).value)==='claude'
+                 && !!($('#pbEnable')&&$('#pbEnable').checked);
+  const want=mainClaude||pbClaude;
+  const o=$('#claudeOpts'); if(o)o.style.display=want?'block':'none';
+  const k=$('#apiKey'); if(k)k.required=want;
 }
 function saveKey(){try{localStorage.setItem('claude_api_key',((($('#apiKey')||{}).value)||'').trim());}catch(e){}}
 async function checkKey(){
@@ -686,14 +768,21 @@ $('#genBtn').addEventListener('click',async ()=>{
 function setStatus(m){const e=$('#aiStatus');if(e)e.textContent=m||'';}
 
 async function generate(){
-  let ai=null;
+  let ai=null, pbAI=null;
+  const pb=collectPitch();
   const wantAI=((document.querySelector('input[name=method]:checked')||{}).value)==='claude';
   if(wantAI){
     setStatus('🤖 Đang nhờ Claude viết nhận định...');
     try{ ai=await getAINarrative(); setStatus('✓ Đã dùng nhận định từ Claude ('+(($('#modelSel')||{}).value||'')+').'); }
     catch(e){ ai=null; setStatus('⚠️ Không gọi được Claude ('+(e.message||e)+') — đã tự chuyển sang nhận định rule-based.'); }
   } else setStatus('');
-  renderReport(ai);
+  if(pb.enabled&&pb.engine==='claude'){
+    setStatus('🤖 Đang nhờ Claude soạn định hướng trình bày...');
+    try{ const {self,comps,all}=STATE; const a=analyze(self,comps,all); const ins=pbInsights(self,comps,all,a);
+      pbAI=await getPitchAI(pb,self,comps,all,a,ins); setStatus('✓ Đã soạn định hướng trình bày bằng Claude.'); }
+    catch(e){ pbAI=null; setStatus('⚠️ Không gọi được Claude cho định hướng ('+(e.message||e)+') — dùng rule-based.'); }
+  }
+  renderReport(ai,pb,pbAI);
   $('#genBtn').textContent='⚡ Tạo báo cáo';
   $('#dlBtn').style.display='inline-block';
   const sb=$('#savebar');if(sb)sb.style.display=USER?'inline-flex':'none';
@@ -1171,10 +1260,245 @@ function execSummary(self,comps,all,a,tone){
 }
 
 /* ===================================================================
+   PITCH / PRESENTER BRIEF MODULE
+=================================================================== */
+const PB_ROLES=[
+ {k:'ceo',label:'CEO / Ban lãnh đạo',cares:'tăng trưởng doanh thu, ROI, vị thế thị trường, rủi ro tụt hậu',emphasize:'quy mọi thứ ra tác động kinh doanh &amp; lợi thế cạnh tranh dài hạn',avoid:'sa đà thuật ngữ kỹ thuật (backlink, anchor, schema…)',
+   qs:[['SEO này bao lâu có kết quả &amp; tốn bao nhiêu?','Đưa mốc 3–6–9 tháng gắn với quy mô cơ hội traffic; tránh cam kết thứ hạng tuyệt đối.'],['Vì sao không dồn tiền chạy Ads cho nhanh?','So sánh chi phí/lượt organic vs paid dài hạn + rủi ro phụ thuộc paid nêu trong báo cáo.']]},
+ {k:'cmo',label:'Trưởng phòng Marketing',cares:'hiệu quả kênh, phân bổ ngân sách, KPI, benchmark đối thủ',emphasize:'quick wins ngắn hạn + KPI đo được',avoid:'ném quá nhiều số kỹ thuật rời rạc — hãy nhóm theo mục tiêu',
+   qs:[['Ưu tiên làm gì trước với ngân sách hiện có?','Chỉ vào mục Quick Wins &amp; nhóm gap điểm cao nhất.'],['KPI đo thế nào?','Gắn với traffic, thứ hạng nhóm từ khóa, SOV theo quý.']]},
+ {k:'mkt',label:'Nhân viên Marketing',cares:'việc cụ thể cần làm, chiến dịch, nội dung',emphasize:'hành động cụ thể &amp; khả thi ngay',avoid:'nói quá cao siêu chiến lược mà thiếu việc làm được',
+   qs:[['Bắt đầu từ đâu?','Danh sách từ khóa/nội dung ưu tiên trong Quick Wins.']]},
+ {k:'comms',label:'Nhân viên Truyền thông / PR',cares:'độ phủ thương hiệu, nhận diện, hình ảnh',emphasize:'liên kết SEO với độ phủ &amp; uy tín thương hiệu',avoid:'thuật ngữ đo traffic thuần kỹ thuật',
+   qs:[['SEO liên quan gì tới truyền thông?','Backlink báo chí = vừa PR vừa tăng authority; SOV = độ hiện diện thương hiệu trên tìm kiếm.']]},
+ {k:'sales',label:'Giám đốc / Trưởng phòng Sales',cares:'lead chất lượng, từ khóa chuyển đổi, doanh thu',emphasize:'từ khóa mang khách mua hàng &amp; doanh thu tiềm năng',avoid:'chỉ số phù phiếm không gắn chuyển đổi',
+   qs:[['SEO mang về bao nhiêu khách?','Dùng ước tính traffic→giá trị; nhấn nhóm từ khóa thương mại.']]},
+ {k:'owner',label:'Chủ doanh nghiệp / SME',cares:'chi phí, hiệu quả đồng tiền, tăng trưởng thực',emphasize:'ngân sách hợp lý &amp; kết quả nhìn thấy được',avoid:'lý thuyết dài dòng',
+   qs:[['Tiền bỏ ra có đáng không?','Gắn cơ hội traffic với doanh thu ước tính &amp; chi phí gói dịch vụ.']]},
+ {k:'seo',label:'Nhân viên / Trưởng nhóm SEO',cares:'phương pháp, độ chính xác số liệu, chiến thuật',emphasize:'chi tiết kỹ thuật &amp; phương pháp luận',avoid:'nói quá vỡ lòng khiến họ thấy bị xem thường',
+   qs:[['Số liệu lấy từ đâu, độ tin cậy?','Nguồn Ahrefs Batch Analysis; nêu rõ chỉ số &amp; thời điểm.'],['Chiến thuật link cụ thể?','Digital PR, guest post DR cao, disavow link spam.']]},
+];
+const PB_INDUSTRY=[
+ {k:'ecom',label:'Thương mại điện tử',note:'Ngành TMĐT cạnh tranh từ khóa sản phẩm khốc liệt &amp; nhạy mùa vụ — ưu tiên từ khóa thương mại, trang danh mục và tốc độ tải.'},
+ {k:'fnb',label:'F&amp;B / Nhà hàng',note:'F&amp;B phụ thuộc mạnh local SEO &amp; tìm kiếm theo địa điểm — nhấn Google Maps, đánh giá và từ khóa địa phương.'},
+ {k:'realestate',label:'Bất động sản',note:'BĐS có chu kỳ mua dài &amp; từ khóa giá trị cao — nội dung dự án và độ tin cậy (E-E-A-T) là chìa khóa.'},
+ {k:'edu',label:'Giáo dục',note:'Giáo dục nhạy mùa tuyển sinh — nội dung tư vấn &amp; uy tín thương hiệu dẫn dắt chuyển đổi.'},
+ {k:'health',label:'Y tế / Sức khỏe',note:'Y tế thuộc nhóm YMYL — Google siết chặt E-E-A-T; uy tín tác giả &amp; backlink chất lượng cực kỳ quan trọng.'},
+ {k:'beauty',label:'Làm đẹp / Mỹ phẩm',note:'Làm đẹp cạnh tranh review &amp; KOL — kết hợp SEO nội dung với social và từ khóa sản phẩm.'},
+ {k:'finance',label:'Tài chính / Ngân hàng',note:'Tài chính là YMYL — độ tin cậy &amp; tuân thủ nội dung quyết định thứ hạng; backlink authority là rào cản lớn.'},
+ {k:'tech',label:'Công nghệ / SaaS',note:'Tech/SaaS chuộng nội dung chuyên sâu &amp; từ khóa dài — SEO nuôi phễu dùng thử/đăng ký.'},
+ {k:'travel',label:'Du lịch',note:'Du lịch nhạy mùa cao điểm — nội dung điểm đến &amp; từ khóa theo mùa dẫn traffic lớn.'},
+ {k:'mfg',label:'Sản xuất / B2B',note:'B2B chu kỳ dài, tệp hẹp — SEO nhắm từ khóa chuyên ngành &amp; nội dung kỹ thuật nuôi lead.'},
+ {k:'auto',label:'Ô tô / Xe máy',note:'Ngành xe kết hợp nghiên cứu online + đại lý — nội dung so sánh &amp; local SEO hỗ trợ chuyển đổi.'},
+];
+const PB_LEVELS=[['expert','Hiểu SEO'],['novice','Không chuyên sâu'],['unknown','Không xác định']];
+const PB_GOALS=[['pitch','Pitch chinh phục khách mới'],['review','Review định kỳ (khách hiện tại)'],['budget','Xin thêm ngân sách / mở rộng gói'],['invest','Thuyết phục đầu tư vào SEO'],['internal','Báo cáo nội bộ']];
+const PB_DUR=[['5','~5 phút (elevator)'],['15','~15 phút'],['30','~30 phút'],['45','45–60 phút (deep-dive)']];
+const PB_GAPLABEL={authority:'sức mạnh Domain Rating',refdom:'số lượng referring domains',linkqual:'chất lượng hồ sơ backlink',traffic:'organic traffic / share of voice',content:'độ phủ từ khóa &amp; nội dung',top3:'tỉ lệ từ khóa lên Top 3'};
+const PB_LEVELTIP={expert:'Hiểu SEO — có thể dùng thuật ngữ &amp; đi sâu số liệu.',novice:'Không chuyên — quy thuật ngữ ra ngôn ngữ kinh doanh, tránh jargon.',unknown:'Chưa rõ trình độ — mặc định nói dễ hiểu, chỉ đào sâu khi họ hỏi.'};
+const PB_GLOSSARY=[['Domain Rating (DR)','điểm uy tín tổng thể của website, càng cao càng khỏe (thang 0–100)'],['Referring domains','số website khác nhau đang trỏ link về bạn — như số "phiếu bầu" uy tín'],['Organic traffic','lượng khách vào từ kết quả tìm kiếm miễn phí (không phải quảng cáo)'],['Share of Voice','thị phần hiển thị của bạn trên tìm kiếm so với cả nhóm'],['Backlink','một liên kết từ website khác trỏ về bạn'],['Từ khóa Top 3','từ khóa lọt 3 kết quả đầu Google — nơi ăn phần lớn lượt click'],['Paid Search','quảng cáo tìm kiếm trả phí (Google Ads)']];
+
+function initPbUI(){
+  const audOtherLvl=PB_LEVELS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('');
+  if($('#audList'))$('#audList').innerHTML=PB_ROLES.map(r=>`<div class="auditem">
+    <label class="audchk"><input type="checkbox" data-aud="${r.k}" onchange="onAudChange(this)"> ${r.label}</label>
+    <select data-audlvl="${r.k}" disabled title="Mức hiểu SEO">${audOtherLvl}</select></div>`).join('');
+  if($('#audOtherLvl'))$('#audOtherLvl').innerHTML=audOtherLvl;
+  if($('#pbIndustry'))$('#pbIndustry').innerHTML='<option value="">— Chọn ngành —</option>'+PB_INDUSTRY.map(x=>`<option value="${x.k}">${x.label}</option>`).join('')+'<option value="other">Khác…</option>';
+  if($('#pbGoal'))$('#pbGoal').innerHTML=PB_GOALS.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');
+  if($('#pbDur'))$('#pbDur').innerHTML=PB_DUR.map(d=>`<option value="${d[0]}"${d[0]==='15'?' selected':''}>${d[1]}</option>`).join('');
+}
+function onPbToggle(){const on=$('#pbEnable')&&$('#pbEnable').checked;if($('#pbOpts'))$('#pbOpts').style.display=on?'block':'none';syncClaudeBox();}
+function onAudChange(cb){const s=document.querySelector(`[data-audlvl="${cb.dataset.aud}"]`);if(s)s.disabled=!cb.checked;}
+function syncAudOther(){const on=$('#audOtherOn')&&$('#audOtherOn').checked;if($('#audOtherTxt'))$('#audOtherTxt').disabled=!on;if($('#audOtherLvl'))$('#audOtherLvl').disabled=!on;}
+function syncIndustryOther(){const v=$('#pbIndustry')&&$('#pbIndustry').value;if($('#pbIndustryOther'))$('#pbIndustryOther').style.display=(v==='other')?'block':'none';}
+function onPbEngine(){
+  const claude=((document.querySelector('input[name=pbengine]:checked')||{}).value)==='claude';
+  const h=$('#pbEngineHint');
+  if(h)h.textContent=claude?'⚠️ Cần nhập API key ở phần "Phương pháp viết" phía trên. Nếu để trống hoặc lỗi, hệ thống tự dùng Rule-based.':'Chạy hoàn toàn bằng công thức dựng sẵn — không cần key.';
+  syncClaudeBox();
+}
+initPbUI();
+
+function collectPitch(){
+  if(!$('#pbEnable')||!$('#pbEnable').checked) return {enabled:false};
+  const aud=[];
+  PB_ROLES.forEach(r=>{const cb=document.querySelector(`[data-aud="${r.k}"]`);if(cb&&cb.checked){const lvl=((document.querySelector(`[data-audlvl="${r.k}"]`)||{}).value)||'unknown';aud.push(Object.assign({},r,{level:lvl}));}});
+  if($('#audOtherOn')&&$('#audOtherOn').checked){const t=(($('#audOtherTxt')||{}).value||'').trim();if(t)aud.push({k:'other',label:t,cares:'—',emphasize:'trình bày rõ ràng, đúng mối quan tâm của họ',avoid:'',qs:[],level:(($('#audOtherLvl')||{}).value||'unknown')});}
+  let industry=null;const iv=($('#pbIndustry')||{}).value||'';
+  if(iv==='other'){const t=(($('#pbIndustryOther')||{}).value||'').trim();if(t)industry={k:'other',label:t,note:''};}
+  else if(iv)industry=PB_INDUSTRY.find(x=>x.k===iv)||null;
+  return {enabled:true,aud,industry,
+    goal:($('#pbGoal')||{}).value||'internal',
+    dur:($('#pbDur')||{}).value||'15',
+    cta:(($('#pbCta')||{}).value||'').trim(),
+    engine:((document.querySelector('input[name=pbengine]:checked')||{}).value)||'rule'};
+}
+
+function pbInsights(self,comps,all,a){
+  const totTr=all.reduce((s,o)=>s+(o.traffic||0),0)||1;
+  const sov=(self.traffic||0)/totTr*100;
+  const leader=[...all].sort((x,y)=>(y.traffic||0)-(x.traffic||0))[0];
+  const isLeader=leader===self;
+  const topGap=(a.gaps&&a.gaps[0])?PB_GAPLABEL[a.gaps[0].k]:null;
+  const wins=[];
+  [['dr','Domain Rating'],['traffic','Organic Traffic'],['refAll','Referring Domains'],['okw','Organic Keywords']].forEach(([k,lbl])=>{const vals=all.map(o=>o[k]).filter(x=>x!=null);if(vals.length&&self[k]!=null&&self[k]===Math.max(...vals))wins.push(lbl);});
+  return {sov,leader,isLeader,topGap,wins};
+}
+function pbMessage(ctx,ins,self){
+  if(ins.isLeader) return `<b>${self.domain}</b> đang dẫn đầu nhóm về hiển thị tự nhiên (SOV ${ins.sov.toFixed(1)}%) — câu chuyện hôm nay là <b>giữ và mở rộng ngôi đầu</b> trước khi đối thủ thu hẹp khoảng cách.`;
+  if(ins.topGap) return `<b>${self.domain}</b> đang có khoảng cách rõ ở <b>${ins.topGap}</b>, nhưng đó chính là cơ hội tăng trưởng lớn nhất — và hôm nay ta sẽ chỉ ra đường đi cụ thể để lấp nó.`;
+  return `<b>${self.domain}</b> có nền tảng tốt và còn nhiều dư địa bứt phá so với đối thủ — trọng tâm buổi này là biến dư địa đó thành kế hoạch hành động rõ ràng.`;
+}
+function pbFlow(ctx){
+  const d=parseInt(ctx.dur||'15')||15;
+  const steps=[['Mở đầu — nêu thông điệp chủ đạo',.13],['Hiện trạng &amp; vị thế so với đối thủ',.25],['Cơ hội &amp; khoảng cách cần lấp',.27],['Đề xuất &amp; lộ trình hành động',.22],['Chốt lại &amp; kêu gọi hành động (CTA)',.13]];
+  return steps.map(s=>({t:s[0],m:Math.max(1,Math.round(d*s[1]))}));
+}
+function customizeProposal(ctx,ex,self,ins){
+  if(!ctx||!ctx.enabled)return ex;
+  const roles=ctx.aud.map(a=>a.k);
+  let framer='';
+  if(roles.includes('ceo')||roles.includes('owner'))framer='Xét trên góc độ tăng trưởng và vị thế cạnh tranh, ';
+  else if(roles.includes('sales'))framer='Xét trên khả năng tạo khách hàng tiềm năng từ tìm kiếm, ';
+  else if(roles.includes('cmo'))framer='Xét trên hiệu quả kênh và phân bổ nguồn lực marketing, ';
+  else if(roles.includes('comms'))framer='Xét trên độ phủ và nhận diện thương hiệu trên tìm kiếm, ';
+  if(framer&&ex.lead)ex.lead=framer+ex.lead;
+  if(ctx.industry&&ctx.industry.note)ex.lead=(ex.lead||'')+` ${ctx.industry.note}`;
+  return ex;
+}
+
+async function getPitchAI(ctx,self,comps,all,a,ins){
+  const key=((($('#apiKey')||{}).value)||'').trim();
+  if(!key)throw new Error('Chưa nhập API key');
+  const model=($('#modelSel')&&$('#modelSel').value)||'claude-haiku-4-5';
+  const audStr=ctx.aud.map(x=>`${x.label} (${(PB_LEVELS.find(l=>l[0]===x.level)||[])[1]||x.level})`).join(', ')||'—';
+  const goalLabel=(PB_GOALS.find(g=>g[0]===ctx.goal)||[])[1]||ctx.goal;
+  const dataStr=`${self.domain}: DR ${self.dr??'—'}, organic traffic ${fmt(self.traffic)}/tháng, SOV ${ins.sov.toFixed(1)}%, referring domains ${fmt(self.refAll)}, từ khóa Top3 ${self.top3Share!=null?self.top3Share.toFixed(0)+'%':'—'}. Đối thủ dẫn đầu traffic: ${ins.leader?ins.leader.domain+' ('+fmt(ins.leader.traffic)+'/tháng)':'—'}. Khoảng cách lớn nhất: ${ins.topGap||'—'}.`;
+  const prompt=`Bạn là chuyên gia tư vấn SEO đang soạn TỜ HƯỚNG DẪN NỘI BỘ cho người sẽ đứng thuyết trình báo cáo SEO cho khách. Viết bằng tiếng Việt.
+NGƯỜI NGHE: ${audStr}
+NGÀNH: ${ctx.industry?ctx.industry.label:'—'}
+MỤC TIÊU BUỔI: ${goalLabel}
+CTA MONG MUỐN: ${ctx.cta||'—'}
+DỮ LIỆU SEO (không được bịa ngoài đây): ${dataStr}
+CHỈ trả về DUY NHẤT một JSON hợp lệ (không markdown, không code fence):
+{"message":"1-2 câu thông điệp chủ đạo","stakeholders":[{"role":"tên vai","note":"nên nhấn gì / tránh gì với người này (1-2 câu)"}],"qa":[{"q":"câu hỏi họ có thể hỏi","a":"gợi ý trả lời"}],"closing":"1-2 câu chốt hạ gắn với CTA"}
+- stakeholders: đúng theo danh sách người nghe ở trên, không thêm bớt.
+- qa: 3–5 câu, sát với vai &amp; mục tiêu.
+- Có thể dùng <b></b>. Không xuống dòng thừa.`;
+  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:1500,messages:[{role:'user',content:prompt}]})});
+  const data=await res.json();
+  if(!res.ok)throw new Error((data&&data.error&&data.error.message)||('HTTP '+res.status));
+  const block=(data.content||[]).find(b=>b.type==='text');
+  if(!block)throw new Error('Claude không trả nội dung');
+  const parsed=parseAIJson(block.text);
+  if(!parsed||!parsed.message)throw new Error('Sai định dạng JSON');
+  return parsed;
+}
+
+function buildPresenterBrief(ctx,self,comps,all,a,ai){
+  const ins=pbInsights(self,comps,all,a);
+  const P='var(--primary)';
+  const card=(icon,title,body)=>`<div style="border:1px solid var(--line,#e3e6ef);border-radius:12px;padding:16px 18px;margin-top:14px;background:#fff">
+    <h4 style="margin:0 0 10px;font-size:15px;color:${P}">${icon} ${title}</h4>${body}</div>`;
+  const goalLabel=(PB_GOALS.find(g=>g[0]===ctx.goal)||[])[1]||ctx.goal;
+  const durLabel=(PB_DUR.find(d=>d[0]===ctx.dur)||[])[1]||ctx.dur;
+
+  // 1. context bar
+  const audChips=ctx.aud.map(x=>`<span style="display:inline-block;background:rgba(0,74,237,.08);border:1px solid rgba(0,74,237,.2);border-radius:20px;padding:3px 11px;margin:3px 4px 3px 0;font-size:12px">${x.label} · <i style="opacity:.75">${(PB_LEVELS.find(l=>l[0]===x.level)||[])[1]||x.level}</i></span>`).join('')||'<i style="color:var(--muted)">chưa chọn</i>';
+  const ctxBar=`<div style="font-size:13px;line-height:1.7">
+    <div style="margin-bottom:6px">${audChips}</div>
+    <b>Ngành:</b> ${ctx.industry?ctx.industry.label:'—'} &nbsp;·&nbsp; <b>Mục tiêu:</b> ${goalLabel} &nbsp;·&nbsp; <b>Thời lượng:</b> ${durLabel}${ctx.cta?` &nbsp;·&nbsp; <b>CTA:</b> ${ctx.cta}`:''}</div>`;
+
+  // 2. main message
+  const msg=(ai&&ai.message)?ai.message:pbMessage(ctx,ins,self);
+  const msgCard=`<div style="font-size:16px;font-weight:600;line-height:1.6">${msg}</div>`;
+
+  // 3. stakeholder map
+  let stk;
+  if(ai&&Array.isArray(ai.stakeholders)&&ai.stakeholders.length){
+    stk=ai.stakeholders.map(s=>`<div style="border-left:3px solid ${P};padding:2px 0 2px 12px;margin:12px 0"><b>${s.role}</b><div style="font-size:13px;line-height:1.6;margin-top:3px">${s.note}</div></div>`).join('');
+  }else if(ctx.aud.length){
+    stk=ctx.aud.map(r=>`<div style="border-left:3px solid ${P};padding:2px 0 2px 12px;margin:12px 0">
+      <b>${r.label}</b> <span style="font-size:11px;background:#f0f2f8;border-radius:10px;padding:1px 8px;margin-left:4px">${(PB_LEVELS.find(l=>l[0]===r.level)||[])[1]||r.level}</span>
+      <div style="font-size:13px;line-height:1.6;margin-top:4px">
+        <b>Quan tâm:</b> ${r.cares}<br>
+        <b>Nên nhấn:</b> ${r.emphasize}${r.avoid?`<br><b>Nên tránh:</b> ${r.avoid}`:''}<br>
+        <span style="color:var(--muted)"><b>Trình độ:</b> ${PB_LEVELTIP[r.level]||''}</span>
+      </div></div>`).join('');
+  }else stk='<i style="color:var(--muted)">Chưa chọn người nghe.</i>';
+
+  // 4. flow
+  const flow=pbFlow(ctx).map(s=>`<li style="margin:5px 0"><b>≈${s.m}′</b> — ${s.t}</li>`).join('');
+  const flowCard=`<ol style="margin:0;padding-left:20px;font-size:13px;line-height:1.6">${flow}</ol>
+    <div style="font-size:12px;color:var(--muted);margin-top:8px">💡 Nếu bị cắt còn ~5′: giữ <b>Thông điệp chủ đạo → 1 con số cơ hội lớn nhất → CTA</b>, bỏ phần đi sâu số liệu.</div>`;
+
+  // 5. Q&A
+  let qaArr;
+  if(ai&&Array.isArray(ai.qa)&&ai.qa.length)qaArr=ai.qa.map(x=>[x.q,x.a]);
+  else{qaArr=[];ctx.aud.forEach(r=>(r.qs||[]).forEach(q=>{if(qaArr.length<6&&!qaArr.some(x=>x[0]===q[0]))qaArr.push(q);}));}
+  const qaCard=qaArr.length?qaArr.map(q=>`<div style="margin:10px 0;font-size:13px;line-height:1.6"><div style="font-weight:600">❓ ${q[0]}</div><div style="color:#333">↳ ${q[1]}</div></div>`).join(''):'<i style="color:var(--muted)">Chọn người nghe để gợi ý câu hỏi.</i>';
+
+  // 6. closing + CTA
+  const closing=(ai&&ai.closing)?ai.closing:(ctx.cta
+    ? `Kết lại bằng bức tranh cơ hội rõ ràng, rồi chốt thẳng: đề nghị <b>${ctx.cta}</b>. Nếu họ do dự, đề xuất một bước nhỏ cam kết thấp (vd: duyệt giai đoạn thử 1–2 tháng) thay vì ép quyết định lớn ngay.`
+    : `Kết lại bằng bức tranh cơ hội rõ ràng và một lời kêu gọi hành động cụ thể cho bước tiếp theo.`);
+
+  // 7. glossary (only if any novice/unknown)
+  let glossaryCard='';
+  if(ctx.aud.some(r=>r.level==='novice'||r.level==='unknown')){
+    const rows=PB_GLOSSARY.map(g=>`<tr><td style="padding:5px 10px;font-weight:600;white-space:nowrap;border-bottom:1px solid #eee">${g[0]}</td><td style="padding:5px 10px;border-bottom:1px solid #eee">${g[1]}</td></tr>`).join('');
+    glossaryCard=card('🔤','Phiên dịch thuật ngữ (cho người không chuyên)',`<table style="border-collapse:collapse;width:100%;font-size:13px">${rows}</table>`);
+  }
+
+  // 8. sensitive points
+  let sensCard='';
+  const weak=(a.W||[]).slice(0,2);
+  if(weak.length){
+    sensCard=card('⚠️','Điểm nhạy cảm — nói sao cho khéo',
+      `<div style="font-size:13px;line-height:1.6">Các điểm yếu dưới đây là sự thật cần nêu, nhưng hãy đóng khung theo hướng <b>"hiện trạng → cơ hội"</b>, tránh làm khách mất mặt:</div>
+       <ul style="font-size:13px;line-height:1.6;margin:8px 0 0;padding-left:18px">${weak.map(w=>`<li>${w}</li>`).join('')}</ul>
+       <div style="font-size:12px;color:var(--muted);margin-top:8px">💡 Mẹo: gắn mỗi điểm yếu với một hành động khắc phục cụ thể ngay khi vừa nêu.</div>`);
+  }
+
+  // 9. objection handling (pitch/budget/invest)
+  let objCard='';
+  if(['pitch','budget','invest'].includes(ctx.goal)){
+    const objs=[
+      ['"Bên tôi đang chạy Ads rồi, cần gì SEO?"','Ads dừng là mất traffic; SEO xây tài sản dài hạn, chi phí/lượt giảm dần. Chỉ dữ liệu organic vs paid trong báo cáo.'],
+      ['"SEO lâu ra kết quả quá."','Có Quick Wins 0–3 tháng (nhóm từ khóa hạng 4–10 lên Top 3) song song với chiến lược dài hạn.'],
+      ['"Chi phí cao so với ngân sách."','Đề xuất lộ trình theo giai đoạn, bắt đầu từ hạng mục ROI cao nhất; quy cơ hội traffic ra giá trị để so với chi phí.']
+    ];
+    objCard=card('🛡️','Xử lý phản đối thường gặp',objs.map(o=>`<div style="margin:9px 0;font-size:13px;line-height:1.6"><div style="font-weight:600">${o[0]}</div><div style="color:#333">↳ ${o[1]}</div></div>`).join(''));
+  }
+
+  return `<div id="pbriefWrap" style="margin-top:34px;border:2px solid ${P};border-radius:16px;overflow:hidden;background:#f7f9ff">
+    <div style="background:${P};color:#fff;padding:14px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="font-size:19px">🎤</span>
+      <div><div style="font-size:17px;font-weight:700">Định hướng cho người thuyết trình</div>
+      <div style="font-size:12px;opacity:.9">🔒 TÀI LIỆU NỘI BỘ — KHÔNG gửi cho khách. Đây là tờ nhắc riêng cho người pitch.</div></div>
+    </div>
+    <div style="padding:8px 20px 22px">
+      ${card('📌','Bối cảnh buổi trình bày',ctxBar)}
+      ${card('🎯','Thông điệp chủ đạo (nếu chỉ nhớ 1 điều)',msgCard)}
+      ${card('🗺️','Bản đồ người nghe',stk)}
+      ${card('⏱️','Kịch bản &amp; phân bổ thời gian',flowCard)}
+      ${card('💬','Câu hỏi khó &amp; gợi ý trả lời',qaCard)}
+      ${glossaryCard}
+      ${sensCard}
+      ${objCard}
+      ${card('✅','Chốt hạ &amp; kêu gọi hành động',`<div style="font-size:13px;line-height:1.7">${closing}</div>`)}
+    </div>
+  </div>`;
+}
+
+/* ===================================================================
    RENDER
 =================================================================== */
-function renderReport(ai){
+function renderReport(ai,pb,pbAI){
   const {self,comps,all}=STATE;
+  pb=pb||{enabled:false};
+  STATE.pb=pb;
   const a=analyze(self,comps,all);
   const tone=$('#tone').value;
   const ex=execSummary(self,comps,all,a,tone);
@@ -1188,6 +1512,8 @@ function renderReport(ai){
     if(ai.pillars&&ai.pillars.length)ex.pillars=ai.pillars;
     if(ai.verdict)ex.verdict=ai.verdict;
   }
+  // tùy biến proposal (bản ①) theo người nghe & ngành — vô hình với khách
+  if(pb.enabled)customizeProposal(pb,ex,self,pbInsights(self,comps,all,a));
   const lp=$('#logoPrev'),cp=$('#clientLogoPrev');
   const ourLogo=lp.src&&lp.style.display!=='none'?`<div class="logo"><img src="${lp.src}"></div>`:'<div></div>';
   const clientLogo=cp.src&&cp.style.display!=='none'?`<div class="logo logo-r"><img src="${cp.src}"></div>`:'<div></div>';
@@ -1317,11 +1643,18 @@ function renderReport(ai){
   const chosen=SECTION_ORDER.filter(k=>sel.has(k)&&blocks[k]);
   const secHTML=chosen.map(k=>blocks[k]).join('');
 
+  const briefHTML=pb.enabled?buildPresenterBrief(pb,self,comps,all,a,pbAI):'';
+  const dlButtons=pb.enabled
+    ? `<button onclick="downloadHTML('proposal')">📥 Proposal (gửi khách)</button>
+       <button onclick="downloadHTML('brief')">📄 Định hướng (nội bộ)</button>
+       <button onclick="downloadHTML('both')">📦 Cả 2 (nội bộ)</button>`
+    : `<button onclick="downloadHTML('both')">📥 Tải HTML</button>`;
+
   $('#report').innerHTML=`
     <div class="toolbar no-print">
       <button id="editToggle" onclick="toggleEdit(this)">✏️ Bật chỉnh sửa</button>
       <button onclick="window.print()">🖨️ Xuất PDF</button>
-      <button onclick="downloadHTML()">📥 Tải HTML</button>
+      ${dlButtons}
       <span class="savebar" id="savebar" style="display:none">
         <button onclick="saveReport()">💾 Lưu vào tài khoản</button>
         <span style="font-size:12px;color:var(--muted);align-self:center">— lưu theo "Tên Project" ở ô phía trên</span>
@@ -1336,6 +1669,7 @@ function renderReport(ai){
       <div class="meta" style="opacity:.82;margin-top:2px">Ngày tạo: ${today} · Nguồn: Ahrefs Batch Analysis</div>
     </div>
     ${secHTML}
+    ${briefHTML}
   `;
   $('#report').style.display='block';
 }
@@ -1361,20 +1695,24 @@ function toggleEdit(btn){
 }
 
 /* ---------------- Download standalone HTML ---------------- */
-function downloadHTML(){
+function downloadHTML(scope){
   if(!STATE.self){alert('Chưa có báo cáo.');return;}
+  if(typeof scope!=='string')scope='both'; // #dlBtn addEventListener truyền Event vào → mặc định cả 2
   const cv=getComputedStyle(document.documentElement);
   const styleEl=document.querySelector('style').outerHTML;
   const inlineVars=`<style>:root{--primary:${cv.getPropertyValue('--primary')};--sec1:${cv.getPropertyValue('--sec1')};--sec2:${cv.getPropertyValue('--sec2')};--sec3:${cv.getPropertyValue('--sec3')};}</style>`;
   const clone=$('#report').cloneNode(true);
   clone.querySelectorAll('.toolbar,.sec-ctrl,.rsection.sec-off').forEach(t=>t.remove());
   clone.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
+  if(scope==='proposal'){const b=clone.querySelector('#pbriefWrap');if(b)b.remove();}
+  else if(scope==='brief'){const brief=clone.querySelector('#pbriefWrap');const head=clone.querySelector('.rephead');clone.innerHTML='';if(head)clone.appendChild(head);if(brief)clone.appendChild(brief);}
+  const suffix=scope==='brief'?'-DinhHuong-NoiBo':scope==='both'?'-Proposal+DinhHuong':'';
   const html=`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SEO Report — ${STATE.self.domain}</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 ${styleEl}${inlineVars}</head><body><div class="wrap" style="padding-top:28px">${clone.innerHTML}</div></body></html>`;
   const blob=new Blob([html],{type:'text/html'});const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;a.download=`SEO-Report-${STATE.self.domain}-${new Date().toISOString().slice(0,10)}.html`;a.click();
+  const a=document.createElement('a');a.href=url;a.download=`SEO-Report-${STATE.self.domain}${suffix}-${new Date().toISOString().slice(0,10)}.html`;a.click();
   URL.revokeObjectURL(url);
 }
 $('#dlBtn').addEventListener('click',downloadHTML);
