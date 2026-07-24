@@ -1,6 +1,6 @@
 # Hướng dẫn Deploy SEO Report Studio (Supabase + Vercel)
 
-Mọi thứ **free**, chỉ trả tiền **Claude API** theo lượt tạo.
+Chi phí phụ thuộc vào hạn mức hiện hành của Supabase, Vercel và Anthropic. Hãy kiểm tra bảng giá tại ngày triển khai; không giả định mọi thành phần luôn miễn phí.
 
 Thành phần:
 - `index.html` — giao diện (đăng nhập, tạo & lưu báo cáo, chọn model).
@@ -14,11 +14,11 @@ Thành phần:
 ## PHẦN 1 — Supabase (đăng nhập + database) 🆓
 1. Tạo tài khoản tại https://supabase.com → **New Project** (đặt tên, chọn region gần VN như Singapore, đặt mật khẩu DB).
 2. Vào **SQL Editor → New query** → mở file `supabase-setup.sql`, dán toàn bộ vào → **Run**. (Tạo bảng `reports` + bảo mật.)
-3. *(Tùy chọn cho nhanh khi test)* **Authentication → Providers → Email** → tắt **"Confirm email"** để đăng ký xong đăng nhập được ngay, không cần mở email.
+3. Giữ **Confirm email** khi triển khai thật. Chỉ tắt tạm trong môi trường test cô lập nếu đã hiểu rủi ro tài khoản giả mạo.
 4. Vào **Project Settings → API**, copy 2 giá trị:
    - **Project URL** (vd `https://abcd.supabase.co`)
    - **anon public** key (chuỗi `eyJ...`)
-5. Mở file `config.js`, điền vào:
+5. Sao chép `config.example.js` thành `config.js`, rồi điền:
    ```js
    window.SUPA_URL  = "https://abcd.supabase.co";
    window.SUPA_ANON = "eyJ...";
@@ -44,7 +44,7 @@ Thành phần:
 - **Cách B — không GitHub (Vercel CLI):**
   ```bash
   npm i -g vercel
-  cd /Users/phug/Documents/Claude
+   cd seo-report-studio
   vercel        # lần đầu: đăng nhập + làm theo prompt
   vercel --prod # deploy bản chính thức
   ```
@@ -57,7 +57,7 @@ Thành phần:
 - **Model Claude**: dropdown tự nạp realtime từ Anthropic.
 
 ## Lưu ý chi phí
-- Supabase + Vercel: free tier dư dùng.
+- Supabase + Vercel: kiểm tra hạn mức và giá hiện hành trước khi triển khai.
 - Claude API: chỉ tốn khi tích "Dùng Claude". Haiku rẻ nhất.
 - Domain riêng (tùy chọn): Vercel → Settings → Domains (~250–350k₫/năm).
 

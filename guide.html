@@ -40,12 +40,12 @@
 <div class="wrap">
 
   <div class="hero">
-    <h1>🔑 Lấy Claude API key trong 5 phút</h1>
+    <h1>Lấy Claude API key trong 5 phút</h1>
     <p>Để dùng tính năng "Claude AI viết SWOT &amp; Kết luận", bạn cần một API key của riêng mình. Bạn tự trả phí theo lượt dùng — thường rất rẻ.</p>
   </div>
 
   <div class="note">
-    <b>Vì sao cần key riêng?</b> App này gọi thẳng Claude từ trình duyệt của bạn — key của bạn <b>không bao giờ đi qua server của chúng tôi</b>. Bạn nạp tiền vào tài khoản Anthropic của chính bạn và chỉ bạn trả cho phần mình dùng.
+    <b>Vì sao cần key riêng?</b> API key được cấu hình ở biến môi trường phía server và không được lưu trong trình duyệt. Nếu bạn tự triển khai app, hãy dùng key thuộc tài khoản Anthropic của mình và đặt giới hạn chi tiêu phù hợp.
   </div>
 
   <div class="sec-title">Các bước thực hiện</div>
@@ -54,7 +54,7 @@
     <div class="num">1</div>
     <div>
       <h3>Tạo tài khoản Anthropic</h3>
-      <p>Mở <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → đăng ký bằng email hoặc tài khoản Google. Xác nhận email nếu được yêu cầu.</p>
+      <p>Mở <a href="https://console.anthropic.com" target="_blank" rel="noopener noreferrer">console.anthropic.com</a> → đăng ký bằng email hoặc tài khoản Google. Xác nhận email nếu được yêu cầu.</p>
     </div>
   </div>
 
@@ -63,7 +63,7 @@
     <div>
       <h3>Nạp credit (tiền dùng API)</h3>
       <p>Vào menu <span class="k">Billing</span> (hoặc <span class="k">Plans &amp; Billing</span>) → <span class="k">Add credits</span> → nạp tối thiểu <b>$5</b> bằng thẻ Visa/Mastercard.</p>
-      <p class="tip">💡 $5 là đủ tạo rất nhiều báo cáo nếu bạn dùng model Haiku (xem bảng giá bên dưới).</p>
+      <p class="tip">$5 là đủ tạo rất nhiều báo cáo nếu bạn dùng model Haiku (xem bảng giá bên dưới).</p>
     </div>
   </div>
 
@@ -72,7 +72,7 @@
     <div>
       <h3>Tạo API key</h3>
       <p>Vào menu <span class="k">API Keys</span> → bấm <span class="k">Create Key</span> → đặt tên tùy ý (vd "SEO Studio") → bấm tạo.</p>
-      <p class="tip">⚠️ Key chỉ hiện <b>một lần duy nhất</b> — copy ngay và lưu lại nơi an toàn.</p>
+      <p class="tip">Cảnh báo: Key chỉ hiện <b>một lần duy nhất</b> — copy ngay và lưu lại nơi an toàn.</p>
     </div>
   </div>
 
@@ -80,12 +80,12 @@
     <div class="num">4</div>
     <div>
       <h3>Dán key vào app</h3>
-      <p>Quay lại SEO Report Studio → chọn <b>"Claude AI"</b> → dán chuỗi <span class="k">sk-ant-...</span> vào ô <b>Claude API key</b>. Xong! Key được lưu trong trình duyệt của bạn cho các lần sau.</p>
+      <p>Quay lại SEO Report Studio → người quản trị triển khai đặt chuỗi <span class="k">sk-ant-...</span> vào biến môi trường <b>ANTHROPIC_API_KEY</b> trên Vercel. Không dán key vào mã nguồn hoặc giao diện web.</p>
     </div>
   </div>
 
   <div class="warn">
-    <b>🔒 Bảo mật:</b> Đừng chia sẻ key cho người khác hay đăng công khai. Nếu lỡ lộ, vào <span class="k">API Keys</span> → xóa key cũ (Revoke) và tạo key mới. Bạn có thể đặt <b>giới hạn chi tiêu (spend limit)</b> trong phần Billing để yên tâm không bị dùng quá tay.
+    <b>Bảo mật:</b> Đừng chia sẻ key cho người khác hay đăng công khai. Nếu lỡ lộ, vào <span class="k">API Keys</span> → xóa key cũ (Revoke) và tạo key mới. Bạn có thể đặt <b>giới hạn chi tiêu (spend limit)</b> trong phần Billing để yên tâm không bị dùng quá tay.
   </div>
 
   <div class="sec-title">Tham khảo giá (USD / 1 triệu token)</div>
@@ -97,7 +97,7 @@
       <tr><td class="m">Opus 4.8</td><td>~$15</td><td>~$75</td><td>Cao cấp, văn phong tốt nhất</td></tr>
     </tbody>
   </table>
-  <p class="tip">Giá tham khảo, có thể thay đổi — xem chính xác tại <a href="https://www.anthropic.com/pricing" target="_blank" style="color:var(--primary);font-weight:600">anthropic.com/pricing</a>. Một báo cáo SEO chỉ tốn vài nghìn token nên chi phí mỗi lần tạo thường chưa tới vài cent với Haiku.</p>
+  <p class="tip">Giá tham khảo, có thể thay đổi — xem chính xác tại <a href="https://www.anthropic.com/pricing" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:600">anthropic.com/pricing</a>. Một báo cáo SEO chỉ tốn vài nghìn token nên chi phí mỗi lần tạo thường chưa tới vài cent với Haiku.</p>
 
   <a class="back" href="index.html">← Quay lại tạo báo cáo</a>
 

@@ -10,6 +10,27 @@ const TONE_LABEL = {
   '2':  'KHEN MẠNH — khẳng định vị thế nổi bật, giọng tự tin, truyền cảm hứng',
 };
 
+const MAX_COMPETITORS = 10;
+const MAX_TEXT_LENGTH = 300;
+
+function normalizeDomain(value) {
+  return String(value || '').trim().slice(0, MAX_TEXT_LENGTH);
+}
+
+function normalizeMetric(value) {
+  if (value === null || value === undefined || value === '') return null;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  return String(value).trim().slice(0, MAX_TEXT_LENGTH);
+}
+
+function normalizeSite(site) {
+  const fields = ['dr', 'ur', 'okw', 'kTop3', 'traffic', 'value', 'refAll', 'refFol', 'blAll', 'ptraffic', 'countries'];
+  return Object.fromEntries([
+    ['domain', normalizeDomain(site && site.domain)],
+    ...fields.map((field) => [field, normalizeMetric(site && site[field])]),
+  ]);
+}
+
 const SCHEMA = {
   type: 'object',
   additionalProperties: false,
@@ -77,7 +98,9 @@ export default async function handler(req, res) {
     return;
   }
   try {
-    const { self, competitors, tone, model: reqModel } = req.body || {};
+    const { self: rawSelf, competitors: rawCompetitors, tone, model: reqModel } = req.body || {};
+    const self = normalizeSite(rawSelf);
+    const competitors = Array.isArray(rawCompetitors) ? rawCompetitors.slice(0, MAX_COMPETITORS).map(normalizeSite) : [];
     if (!self || !Array.isArray(competitors) || !competitors.length) {
       res.status(400).json({ error: 'Thiếu dữ liệu self/competitors' });
       return;
@@ -86,6 +109,10 @@ export default async function handler(req, res) {
     const model = (typeof reqModel === 'string' && /^claude-[a-z0-9.\-]+$/i.test(reqModel))
       ? reqModel
       : (process.env.CLAUDE_MODEL || 'claude-opus-4-8');
+    if (!self.domain || competitors.some((site) => !site.domain)) {
+      res.status(400).json({ error: 'Domain không hợp lệ' });
+      return;
+    }
     const apiRes = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
@@ -101,6 +128,7 @@ export default async function handler(req, res) {
         },
         messages: [{ role: 'user', content: buildPrompt(self, competitors, tone) }],
       }),
+      signal: AbortSignal.timeout(30000),
     });
     const data = await apiRes.json();
     if (!apiRes.ok) {
