@@ -19,6 +19,8 @@ for (const industry of rules.INDUSTRIES) {
   assert(industry.note);
   assert(industry.signals.length >= 2);
   assert(industry.priorities.length >= 2);
+  assert(industry.opportunities.length >= 2);
+  assert(industry.evidence.length >= 2);
   assert(industry.risks.length >= 2);
   assert(industry.questions.length >= 2);
 }
