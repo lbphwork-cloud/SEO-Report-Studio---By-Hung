@@ -15,6 +15,13 @@ assert.deepEqual(
 );
 
 assert.equal(rules.INDUSTRIES.length, 10);
+for (const industry of rules.INDUSTRIES) {
+  assert(industry.note);
+  assert(industry.signals.length >= 2);
+  assert(industry.priorities.length >= 2);
+  assert(industry.risks.length >= 2);
+  assert(industry.questions.length >= 2);
+}
 assert.equal(rules.OBJECTIONS.length, 18);
 assert.equal(rules.NEGOTIATION_GROUPS.length, 5);
 
