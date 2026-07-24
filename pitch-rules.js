@@ -32,11 +32,11 @@
   ];
 
   const COMPANY_TYPES = [
-    { k: 'survival', label: 'Cơm áo gạo tiền', detail: 'Doanh thu dưới 500 tỷ, startup, áp lực bán hàng, mong muốn hiệu quả ngắn hạn.', horizon: '0–6 tháng', frame: 'Ưu tiên bài toán sống còn: lead mục tiêu, quick wins và lộ trình đầu tư theo giai đoạn.', avoid: 'vẽ lộ trình quá lớn mà không cho thấy kết quả gần.', tags: ['price', 'lead', 'timeline', 'roi'] },
-    { k: 'growth', label: 'Tăng trưởng', detail: 'Doanh thu 500–5.000 tỷ, có thương hiệu, tham vọng mở rộng nhanh, chưa master SEO.', horizon: '6–18 tháng', frame: 'Đặt SEO như động cơ mở rộng độ phủ và giảm phụ thuộc vào paid media, với KPI và năng lực vận hành rõ.', avoid: 'chỉ bán hạng mục rời rạc thay vì hệ thống tăng trưởng.', tags: ['growth', 'kpi', 'scope'] },
-    { k: 'private_enterprise', label: 'Siêu lớn tư nhân', detail: 'Doanh thu trên 5.000 tỷ, thương hiệu hàng đầu Việt Nam.', horizon: '12–24 tháng', frame: 'Nhấn quản trị quy mô, bảo vệ vị thế, governance, thương hiệu và rủi ro triển khai đa bên.', avoid: 'trình bày như một dự án SME hoặc thiếu cơ chế quản trị.', tags: ['strategy', 'brand', 'risk', 'terms'] },
-    { k: 'seo_master', label: 'Giàu giỏi', detail: 'Doanh thu 500–5.000 tỷ, đã master về SEO.', horizon: '6–18 tháng', frame: 'Đi thẳng vào khoảng cách cạnh tranh, phương pháp, giả định dữ liệu và năng lực bổ sung mà đội nội bộ chưa có.', avoid: 'giảng SEO cơ bản hoặc dùng benchmark không có nguồn.', tags: ['technical', 'kpi', 'scope'] },
-    { k: 'state', label: 'Nhà nước', detail: 'Doanh nghiệp hoặc đơn vị có quy trình, thẩm quyền và hồ sơ phê duyệt nhiều lớp.', horizon: 'theo kế hoạch và thủ tục phê duyệt', frame: 'Ưu tiên tính tuân thủ, hồ sơ, phạm vi, nghiệm thu, thẩm quyền và đường đi quyết định.', avoid: 'đi tắt quy trình hoặc hứa điều chưa có phê duyệt.', tags: ['gatekeeper', 'terms', 'risk', 'scope'] },
+    { k: 'survival', label: 'Cơm áo gạo tiền', detail: 'Doanh thu dưới 500 tỷ, startup, áp lực bán hàng, mong muốn hiệu quả ngắn hạn.', horizon: '1–3 tháng', frame: 'Ưu tiên bài toán sống còn: lead mục tiêu, quick wins và lộ trình đầu tư theo giai đoạn.', avoid: 'vẽ lộ trình quá lớn mà không cho thấy kết quả gần.', tags: ['price', 'lead', 'timeline', 'roi'] },
+    { k: 'growth', label: 'Tăng trưởng', detail: 'Doanh thu 500–5.000 tỷ, có thương hiệu, tham vọng mở rộng nhanh, chưa master SEO.', horizon: '3–6 tháng', frame: 'Đặt SEO như động cơ mở rộng độ phủ và giảm phụ thuộc vào paid media, với KPI và năng lực vận hành rõ.', avoid: 'chỉ bán hạng mục rời rạc thay vì hệ thống tăng trưởng.', tags: ['growth', 'kpi', 'scope'] },
+    { k: 'private_enterprise', label: 'Siêu lớn tư nhân', detail: 'Doanh thu trên 5.000 tỷ, thương hiệu hàng đầu Việt Nam.', horizon: '6–12 tháng', frame: 'Nhấn quản trị quy mô, bảo vệ vị thế, governance, thương hiệu và rủi ro triển khai đa bên.', avoid: 'trình bày như một dự án SME hoặc thiếu cơ chế quản trị.', tags: ['strategy', 'brand', 'risk', 'terms'] },
+    { k: 'seo_master', label: 'Giàu giỏi', detail: 'Doanh thu 500–5.000 tỷ, đã master về SEO.', horizon: '3–6 tháng', frame: 'Đi thẳng vào khoảng cách cạnh tranh, phương pháp, giả định dữ liệu và năng lực bổ sung mà đội nội bộ chưa có.', avoid: 'giảng SEO cơ bản hoặc dùng benchmark không có nguồn.', tags: ['technical', 'kpi', 'scope'] },
+    { k: 'state', label: 'Nhà nước', detail: 'Doanh nghiệp hoặc đơn vị có quy trình, thẩm quyền và hồ sơ phê duyệt nhiều lớp.', horizon: '6–12 tháng', frame: 'Ưu tiên tính tuân thủ, hồ sơ, phạm vi, nghiệm thu, thẩm quyền và đường đi quyết định.', avoid: 'đi tắt quy trình hoặc hứa điều chưa có phê duyệt.', tags: ['gatekeeper', 'terms', 'risk', 'scope'] },
   ];
 
   const INDUSTRIES = [
@@ -157,6 +157,30 @@
     state: { proof: 'Ưu tiên hồ sơ, căn cứ, phạm vi, thủ tục, thẩm quyền và tiêu chuẩn nghiệm thu.', close: 'Chốt đúng quy trình, bộ hồ sơ cần có và người chịu trách nhiệm ở mỗi bước.' },
   };
 
+  const LEVEL_PLAYBOOKS = {
+    expert: {
+      label: 'Hiểu SEO', opening: 'Đi thẳng vào kết luận, nguồn dữ liệu, giả định và khoảng cách phương pháp.',
+      depth: 'Có thể dùng thuật ngữ chuẩn; chuẩn bị appendix để đào sâu kỹ thuật, benchmark và cách đo.',
+      proof: 'Ưu tiên dữ liệu gốc, công thức, tiêu chí nghiệm thu và giới hạn của kết luận.',
+      avoid: 'Không giảng kiến thức SEO cơ bản hoặc dùng nhận định thiếu nguồn.',
+      check: 'Tiêu chí kỹ thuật hoặc giả định nào anh/chị muốn phản biện trước?',
+    },
+    novice: {
+      label: 'Không chuyên sâu', opening: 'Mở bằng tác động kinh doanh và quyết định cần chốt, sau đó mới giải thích nguyên nhân SEO.',
+      depth: 'Dịch thuật ngữ sang doanh thu, chi phí, rủi ro, khách hàng và năng lực thực thi; mỗi slide chỉ giữ một ý chính.',
+      proof: 'Ưu tiên một con số dễ hiểu, so sánh trực quan và ví dụ gắn với hành vi khách hàng.',
+      avoid: 'Không dùng dày đặc DR, referring domains, index hoặc thuật ngữ kỹ thuật mà thiếu ý nghĩa kinh doanh.',
+      check: 'Anh/chị muốn xem tác động kinh doanh, cách làm hay rủi ro trước?',
+    },
+    unknown: {
+      label: 'Chưa rõ mức hiểu SEO', opening: 'Bắt đầu bằng ngôn ngữ kinh doanh đơn giản và hỏi một câu để xác định độ sâu phù hợp.',
+      depth: 'Trình bày hai lớp: kết luận dễ hiểu trước, số liệu và phương pháp để mở khi người nghe yêu cầu.',
+      proof: 'Dùng bằng chứng trực quan nhưng luôn giữ nguồn và giả định sẵn để trả lời sâu.',
+      avoid: 'Không tự giả định họ không biết SEO hoặc đi quá sâu ngay từ đầu.',
+      check: 'Anh/chị muốn em đi nhanh vào kết luận hay mở thêm cách tính và dữ liệu phía sau?',
+    },
+  };
+
   const INDUSTRY_TAGS = {
     finance: ['risk', 'brand', 'content'], logistics: ['scope', 'lead', 'delivery'], retail: ['growth', 'content', 'kpi'],
     industrial: ['technical', 'lead', 'scope'], software: ['growth', 'technical', 'lead'], construction: ['brand', 'lead', 'content'],
@@ -263,6 +287,7 @@
           : 'Dành thời gian cho phản biện, DMU, rủi ro và thống nhất cách triển khai giữa các bên.';
     const audiencePlans = audiences.map((role, index) => {
       const dmu = role.dmu || [];
+      const level = LEVEL_PLAYBOOKS[role.level] || LEVEL_PLAYBOOKS.unknown;
       let decision = 'Chốt điều họ cần xác nhận hoặc cung cấp cho bước tiếp theo.';
       if (dmu.includes('decider')) decision = `Đề nghị họ xác nhận hướng đi và ${ask.charAt(0).toLowerCase()}${ask.slice(1)}`;
       else if (dmu.includes('finance')) decision = 'Chốt tiêu chí duyệt ngân sách, phạm vi tương ứng và điều kiện thương mại.';
@@ -272,13 +297,19 @@
       return {
         k: role.k,
         primary: role === primary,
+        level: role.level || 'unknown',
+        opening: level.opening,
+        depth: level.depth,
         focus: `${role.emphasize}${industry && industry.priorities ? `; trong ngành này, nối với ${industry.priorities[index % industry.priorities.length].toLowerCase()}` : ''}.`,
-        proof: industryProof || (company && company.proof) || `Bằng chứng trả lời mối quan tâm về ${role.cares}.`,
+        proof: `${industryProof || (company && company.proof) || `Bằng chứng trả lời mối quan tâm về ${role.cares}.`} ${level.proof}`,
+        avoid: `${role.avoid} ${level.avoid}`,
+        check: level.check,
         decision,
       };
     });
-    return { combination, goal, company, industry, primary, focus, proof, avoid, tensions, ask, detailMode, audiencePlans, flow: buildFlow(context), objections: selectObjections(context, 7) };
+    const audienceSummary = audiences.map((role) => `${role.label} — ${(LEVEL_PLAYBOOKS[role.level] || LEVEL_PLAYBOOKS.unknown).label}`).join('; ');
+    return { combination, audienceSummary, goal, company, industry, primary, focus, proof, avoid, tensions, ask, detailMode, audiencePlans, flow: buildFlow(context), objections: selectObjections(context, 7) };
   }
 
-  return { LEVELS, DMU, ROLES, COMPANY_TYPES, INDUSTRIES, OBJECTIONS, NEGOTIATION_GROUPS, GOAL_RULES, selectObjections, buildDmuMap, negotiationGroups, choosePrimaryAudience, buildFlow, buildStrategy };
+  return { LEVELS, DMU, ROLES, COMPANY_TYPES, INDUSTRIES, OBJECTIONS, NEGOTIATION_GROUPS, GOAL_RULES, LEVEL_PLAYBOOKS, selectObjections, buildDmuMap, negotiationGroups, choosePrimaryAudience, buildFlow, buildStrategy };
 });

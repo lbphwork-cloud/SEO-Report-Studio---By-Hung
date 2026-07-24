@@ -1365,7 +1365,7 @@ function buildPresenterBrief(ctx,self,comps,all,a,ai){
 
   const list=(items)=>`<ul style="margin:6px 0 12px;padding-left:20px">${items.map(x=>`<li style="margin:5px 0">${x}</li>`).join('')}</ul>`;
   const strategyCard=`<div style="font-size:13px;line-height:1.65">
-    <div style="padding:10px 12px;background:#eef4ff;border-left:4px solid ${P};margin-bottom:12px"><b>Tổ hợp đang áp dụng:</b> ${strategy.combination||'Chưa đủ dữ liệu'}<br><b>Người cần thuyết phục trước:</b> ${strategy.primary?strategy.primary.label:'Chưa xác định'}</div>
+    <div style="padding:10px 12px;background:#eef4ff;border-left:4px solid ${P};margin-bottom:12px"><b>Tổ hợp đang áp dụng:</b> ${strategy.combination||'Chưa đủ dữ liệu'}<br><b>Người nghe và mức hiểu SEO:</b> ${strategy.audienceSummary||'Chưa xác định'}<br><b>Người cần thuyết phục trước:</b> ${strategy.primary?strategy.primary.label:'Chưa xác định'}</div>
     <b>Trọng tâm phải giữ</b>${list(strategy.focus)}
     <b>Bằng chứng nên đưa ra</b>${list(strategy.proof)}
     <b>Điểm phải tránh</b>${list(strategy.avoid)}
@@ -1385,7 +1385,7 @@ function buildPresenterBrief(ctx,self,comps,all,a,ai){
 
   const stakeholderNotes=ctx.aud.length?ctx.aud.map(r=>{const plan=strategy.audiencePlans.find(x=>x.k===r.k)||{};return `<div style="border-left:3px solid ${P};padding:2px 0 2px 12px;margin:12px 0">
     <b>${r.label}</b>${plan.primary?' <span style="font-size:11px;background:#e8fff5;color:#067647;border-radius:10px;padding:1px 8px;margin-left:4px">Ưu tiên thuyết phục trước</span>':''} <span style="font-size:11px;background:#f0f2f8;border-radius:10px;padding:1px 8px;margin-left:4px">${(PB_LEVELS.find(l=>l[0]===r.level)||[])[1]||r.level}</span>
-    <div style="font-size:13px;line-height:1.6;margin-top:4px"><b>Quan tâm:</b> ${r.cares}<br><b>Trong tổ hợp này, nên nhấn:</b> ${plan.focus||r.emphasize}<br><b>Bằng chứng phù hợp:</b> ${plan.proof||'Chọn bằng chứng trả lời trực tiếp mối quan tâm của họ.'}<br><b>Quyết định cần lấy từ vai trò này:</b> ${plan.decision||'Chốt đầu việc hoặc xác nhận cho bước tiếp theo.'}<br><b>Nên tránh:</b> ${r.avoid}<br><span style="color:var(--muted)"><b>Cách nói:</b> ${PB_LEVELTIP[r.level]||''}</span></div>
+    <div style="font-size:13px;line-height:1.6;margin-top:4px"><b>Quan tâm:</b> ${r.cares}<br><b>Cách mở với người này:</b> ${plan.opening||'Mở bằng kết luận và hỏi nhu cầu ưu tiên.'}<br><b>Trong tổ hợp này, nên nhấn:</b> ${plan.focus||r.emphasize}<br><b>Mức độ đi sâu:</b> ${plan.depth||PB_LEVELTIP[r.level]||''}<br><b>Bằng chứng phù hợp:</b> ${plan.proof||'Chọn bằng chứng trả lời trực tiếp mối quan tâm của họ.'}<br><b>Câu hỏi kiểm tra mức hiểu:</b> ${plan.check||'Anh/chị muốn xem kết luận hay dữ liệu chi tiết trước?'}<br><b>Quyết định cần lấy từ vai trò này:</b> ${plan.decision||'Chốt đầu việc hoặc xác nhận cho bước tiếp theo.'}<br><b>Nên tránh:</b> ${plan.avoid||r.avoid}</div>
   </div>`;}).join(''):'<i style="color:var(--muted)">Chưa chọn người nghe.</i>';
 
   const flow=strategy.flow.map(s=>`<li style="margin:5px 0"><b>Khoảng ${s.m} phút</b> — ${s.t}</li>`).join('');
