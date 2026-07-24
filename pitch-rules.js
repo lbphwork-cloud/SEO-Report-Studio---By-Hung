@@ -141,17 +141,55 @@
     { k: 'last_minute', label: 'Rỉa rói phút chót', signals: ['Thêm yêu cầu khi sắp ký', 'Tuyên bố đã rồi', 'Lật lại điều đã thống nhất'], response: 'Xem là change request; mọi nhượng bộ phải có đối ứng và được ghi lại trước khi ký.' },
   ];
 
+  const GOAL_RULES = {
+    pitch: { label: 'Chinh phục khách hàng mới', tags: ['strategy', 'scope', 'risk'], focus: 'Làm rõ lý do cần thay đổi, khác biệt của giải pháp và một bước tiếp theo đủ an toàn để khách đồng ý.', ask: 'Thống nhất phạm vi cần làm rõ và người tham gia vòng tiếp theo.' },
+    review: { label: 'Review khách hàng hiện tại', tags: ['kpi', 'delivery', 'scope'], focus: 'Tách kết quả, nguyên nhân và quyết định cần điều chỉnh; không biến buổi review thành đọc lại báo cáo.', ask: 'Chốt ưu tiên, người phụ trách và mốc kiểm tra kế tiếp.' },
+    budget: { label: 'Xin thêm ngân sách hoặc mở rộng gói', tags: ['price', 'roi', 'kpi'], focus: 'Nối ngân sách bổ sung với khoảng cách đã thấy, năng lực cần thêm và kết quả có thể kiểm chứng.', ask: 'Chốt phương án đầu tư, phạm vi đổi lại và người phê duyệt.' },
+    invest: { label: 'Thuyết phục đầu tư vào SEO', tags: ['strategy', 'roi', 'risk'], focus: 'Đặt SEO trong bài toán tăng trưởng, chi phí trì hoãn và vai trò phối hợp với các kênh khác.', ask: 'Thống nhất nguyên tắc đầu tư và bước xây business case chi tiết.' },
+    internal: { label: 'Báo cáo và đồng thuận nội bộ', tags: ['delivery', 'scope', 'authority'], focus: 'Tạo một cách hiểu chung về hiện trạng, trách nhiệm và quyết định cần phối hợp giữa các bộ phận.', ask: 'Chốt chủ sở hữu từng đầu việc và cơ chế cập nhật tiến độ.' },
+  };
+
+  const COMPANY_PLAYBOOKS = {
+    survival: { proof: 'Ưu tiên bằng chứng gần tiền: lead đủ điều kiện, quick win, chi phí và mốc kiểm chứng ngắn.', close: 'Đề xuất giai đoạn nhỏ, tiêu chí dừng/đi tiếp và mức nguồn lực rõ ràng.' },
+    growth: { proof: 'Chứng minh khả năng mở rộng: độ phủ, hệ thống nội dung, năng lực vận hành và KPI theo giai đoạn.', close: 'Chốt một roadmap tăng trưởng có mốc năng lực, dữ liệu và người chịu trách nhiệm.' },
+    private_enterprise: { proof: 'Chứng minh governance, quản trị rủi ro, khả năng phối hợp nhiều bên và bảo vệ thương hiệu.', close: 'Chốt cơ chế phê duyệt, pilot có kiểm soát và tiêu chuẩn nghiệm thu trước khi mở rộng.' },
+    seo_master: { proof: 'Đi thẳng vào dữ liệu, giả định, khoảng cách kỹ thuật và năng lực bổ sung cho đội nội bộ.', close: 'Chốt phạm vi bổ sung, RACI và tiêu chí chứng minh giá trị ngoài năng lực sẵn có.' },
+    state: { proof: 'Ưu tiên hồ sơ, căn cứ, phạm vi, thủ tục, thẩm quyền và tiêu chuẩn nghiệm thu.', close: 'Chốt đúng quy trình, bộ hồ sơ cần có và người chịu trách nhiệm ở mỗi bước.' },
+  };
+
+  const INDUSTRY_TAGS = {
+    finance: ['risk', 'brand', 'content'], logistics: ['scope', 'lead', 'delivery'], retail: ['growth', 'content', 'kpi'],
+    industrial: ['technical', 'lead', 'scope'], software: ['growth', 'technical', 'lead'], construction: ['brand', 'lead', 'content'],
+    travel: ['timeline', 'content', 'kpi'], education: ['risk', 'content', 'lead'], services: ['brand', 'lead', 'content'], jewelry: ['brand', 'risk', 'content'],
+  };
+
+  const FLOW_LIBRARY = {
+    pitch: ['Lý do cần thay đổi và điều gì đang bị bỏ lỡ', 'Vị thế so với đối thủ và cơ hội ưu tiên', 'Giải pháp, bằng chứng và cách giảm rủi ro', 'Bước tiếp theo cần thống nhất'],
+    review: ['Kết quả so với mục tiêu đã chốt', 'Điều gì tạo ra kết quả và điều gì cản trở', 'Ưu tiên điều chỉnh trong kỳ tiếp theo', 'Trách nhiệm và mốc kiểm tra'],
+    budget: ['Khoảng cách đang làm mất cơ hội', 'Kết quả đã chứng minh và giới hạn nguồn lực hiện tại', 'Các phương án đầu tư cùng phần giá trị đổi lại', 'Quyết định ngân sách và thẩm quyền phê duyệt'],
+    invest: ['Bài toán tăng trưởng và chi phí trì hoãn', 'Dữ liệu thị trường, đối thủ và dư địa SEO', 'Vai trò SEO trong hệ kênh và lộ trình đầu tư', 'Nguyên tắc đo lường và bước xây business case'],
+    internal: ['Điều mọi bên cần hiểu giống nhau', 'Hiện trạng, nguyên nhân và tác động liên phòng ban', 'Việc cần làm theo thứ tự ưu tiên', 'Chủ sở hữu, phụ thuộc và nhịp cập nhật'],
+  };
+
   function unique(values) { return [...new Set(values.filter(Boolean))]; }
 
+  function weightedTags(context) {
+    const weights = new Map();
+    const add = (tags, score) => (tags || []).forEach((tag) => weights.set(tag, (weights.get(tag) || 0) + score));
+    const audiences = context.aud || [];
+    const primary = choosePrimaryAudience(context);
+    audiences.forEach((role) => add(role.tags, role === primary ? 4 : 1));
+    add(context.companyType && context.companyType.tags, 2);
+    add((GOAL_RULES[context.goal] || GOAL_RULES.internal).tags, 3);
+    add(context.industry && INDUSTRY_TAGS[context.industry.k], 2);
+    if (audiences.some((role) => role.k === 'procurement')) add(['procurement', 'terms', 'price'], 4);
+    return weights;
+  }
+
   function selectObjections(context, limit) {
-    const tags = [];
-    (context.aud || []).forEach((role) => tags.push(...(role.tags || [])));
-    if (context.companyType) tags.push(...(context.companyType.tags || []));
-    if (context.goal === 'budget' || context.goal === 'invest') tags.push('price', 'roi', 'kpi');
-    if ((context.aud || []).some((role) => role.k === 'procurement')) tags.push('procurement', 'terms');
-    const wanted = unique(tags);
+    const weights = weightedTags(context);
     return OBJECTIONS
-      .map((item, index) => ({ item, index, score: item.tags.reduce((sum, tag) => sum + (wanted.includes(tag) ? 1 : 0), 0) }))
+      .map((item, index) => ({ item, index, score: item.tags.reduce((sum, tag) => sum + (weights.get(tag) || 0), 0) }))
       .sort((a, b) => b.score - a.score || a.index - b.index)
       .slice(0, limit || 6)
       .map(({ item }) => item);
@@ -169,5 +207,78 @@
     return procurement || ['pitch', 'budget', 'invest'].includes(context.goal) ? NEGOTIATION_GROUPS : [];
   }
 
-  return { LEVELS, DMU, ROLES, COMPANY_TYPES, INDUSTRIES, OBJECTIONS, NEGOTIATION_GROUPS, selectObjections, buildDmuMap, negotiationGroups };
+  function choosePrimaryAudience(context) {
+    const audiences = context.aud || [];
+    const orderByGoal = {
+      budget: ['procurement', 'ceo', 'owner', 'cmo'], invest: ['ceo', 'owner', 'cmo', 'procurement'],
+      pitch: ['ceo', 'owner', 'cmo', 'sales'], review: ['cmo', 'seo', 'mkt', 'ceo'], internal: ['ceo', 'cmo', 'seo', 'mkt'],
+    };
+    const order = orderByGoal[context.goal] || [];
+    return [...audiences].sort((a, b) => {
+      const ai = order.indexOf(a.k), bi = order.indexOf(b.k);
+      return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);
+    })[0] || null;
+  }
+
+  function buildFlow(context) {
+    const minutes = Math.max(5, parseInt(context.dur || '15', 10) || 15);
+    const base = FLOW_LIBRARY[context.goal] || FLOW_LIBRARY.internal;
+    let steps = [...base];
+    if (minutes >= 30) steps.splice(2, 0, 'Bằng chứng, giả định và câu hỏi phản biện');
+    if (minutes >= 45) steps.splice(steps.length - 1, 0, 'Thảo luận DMU, rủi ro và phương án triển khai');
+    if (minutes <= 5) steps = [base[0], base[1], base[base.length - 1]];
+    const weights = steps.map((_, index) => index === 1 ? 1.35 : (index === steps.length - 1 ? .8 : 1));
+    const total = weights.reduce((sum, value) => sum + value, 0);
+    let assigned = 0;
+    return steps.map((label, index) => {
+      const value = index === steps.length - 1 ? Math.max(1, minutes - assigned) : Math.max(1, Math.round(minutes * weights[index] / total));
+      assigned += value;
+      return { t: label, m: value };
+    });
+  }
+
+  function buildStrategy(context) {
+    const goal = GOAL_RULES[context.goal] || GOAL_RULES.internal;
+    const company = context.companyType ? COMPANY_PLAYBOOKS[context.companyType.k] : null;
+    const industry = context.industry || null;
+    const primary = choosePrimaryAudience(context);
+    const audiences = context.aud || [];
+    const levels = unique(audiences.map((role) => role.level));
+    const focus = unique([goal.focus, context.companyType && context.companyType.frame, primary && primary.emphasize, industry && industry.priorities && industry.priorities[0]]);
+    const proof = unique([company && company.proof, industry && industry.evidence && industry.evidence[0], primary && `Với ${primary.label}, bằng chứng phải trả lời trực tiếp mối quan tâm về ${primary.cares}.`]);
+    const avoid = unique([context.companyType && context.companyType.avoid, primary && primary.avoid, industry && industry.risks && industry.risks[0]]);
+    const tensions = [];
+    if (audiences.some((role) => role.k === 'procurement') && audiences.some((role) => ['ceo', 'owner', 'cmo'].includes(role.k))) tensions.push('Chốt giá trị kinh doanh với người quyết định trước, sau đó mới khóa phạm vi và điều kiện với Phòng mua; không để cuộc pitch bắt đầu bằng mặc cả giá.');
+    if (levels.length > 1 || levels.includes('unknown')) tensions.push('Dùng hai lớp: nói kết luận kinh doanh trên slide chính, giữ số liệu/phương pháp chi tiết để trả lời người hiểu SEO.');
+    if (audiences.some((role) => role.k === 'seo') && audiences.some((role) => ['ceo', 'owner'].includes(role.k))) tensions.push('Không để phần kỹ thuật lấn át quyết định; nối mỗi luận điểm kỹ thuật với tác động, rủi ro hoặc nguồn lực.');
+    const ask = context.cta || (company && company.close) || goal.ask;
+    const combination = [goal.label, context.companyType && context.companyType.label, industry && industry.label, primary && primary.label].filter(Boolean).join(' × ');
+    const duration = parseInt(context.dur || '15', 10) || 15;
+    const detailMode = duration <= 5
+      ? 'Chỉ dùng một kết luận, một bằng chứng mạnh nhất và một quyết định cần chốt.'
+      : duration <= 15
+        ? 'Giữ phần chính ở mức quyết định; chỉ mở số liệu chi tiết khi người nghe hỏi.'
+        : duration <= 30
+          ? 'Có thể trình bày giả định, bằng chứng và phương án; vẫn tách phần kỹ thuật thành lớp riêng.'
+          : 'Dành thời gian cho phản biện, DMU, rủi ro và thống nhất cách triển khai giữa các bên.';
+    const audiencePlans = audiences.map((role, index) => {
+      const dmu = role.dmu || [];
+      let decision = 'Chốt điều họ cần xác nhận hoặc cung cấp cho bước tiếp theo.';
+      if (dmu.includes('decider')) decision = `Đề nghị họ xác nhận hướng đi và ${ask.charAt(0).toLowerCase()}${ask.slice(1)}`;
+      else if (dmu.includes('finance')) decision = 'Chốt tiêu chí duyệt ngân sách, phạm vi tương ứng và điều kiện thương mại.';
+      else if (dmu.includes('user')) decision = 'Chốt đầu việc phối hợp, dữ liệu cần cung cấp và năng lực thực thi.';
+      else if (dmu.includes('influencer')) decision = 'Chốt tiêu chí chuyên môn họ sẽ dùng để khuyến nghị hoặc phản biện giải pháp.';
+      const industryProof = industry && industry.evidence && industry.evidence[index % industry.evidence.length];
+      return {
+        k: role.k,
+        primary: role === primary,
+        focus: `${role.emphasize}${industry && industry.priorities ? `; trong ngành này, nối với ${industry.priorities[index % industry.priorities.length].toLowerCase()}` : ''}.`,
+        proof: industryProof || (company && company.proof) || `Bằng chứng trả lời mối quan tâm về ${role.cares}.`,
+        decision,
+      };
+    });
+    return { combination, goal, company, industry, primary, focus, proof, avoid, tensions, ask, detailMode, audiencePlans, flow: buildFlow(context), objections: selectObjections(context, 7) };
+  }
+
+  return { LEVELS, DMU, ROLES, COMPANY_TYPES, INDUSTRIES, OBJECTIONS, NEGOTIATION_GROUPS, GOAL_RULES, selectObjections, buildDmuMap, negotiationGroups, choosePrimaryAudience, buildFlow, buildStrategy };
 });

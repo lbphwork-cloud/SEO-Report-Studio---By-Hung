@@ -41,4 +41,45 @@ assert(dmu.find((role) => role.k === 'gatekeeper').people.includes('Phòng mua /
 assert.equal(rules.negotiationGroups({ aud: [procurement], goal: 'review' }).length, 5);
 assert.equal(rules.negotiationGroups({ aud: [], goal: 'review' }).length, 0);
 
+const ceo = rules.ROLES.find((role) => role.k === 'ceo');
+const seo = rules.ROLES.find((role) => role.k === 'seo');
+const finance = rules.INDUSTRIES.find((industry) => industry.k === 'finance');
+const software = rules.INDUSTRIES.find((industry) => industry.k === 'software');
+const growth = rules.COMPANY_TYPES.find((type) => type.k === 'growth');
+const master = rules.COMPANY_TYPES.find((type) => type.k === 'seo_master');
+
+const budgetStrategy = rules.buildStrategy({ aud: [ceo, procurement], companyType: growth, industry: finance, goal: 'budget', dur: '15', cta: '' });
+const reviewStrategy = rules.buildStrategy({ aud: [ceo, seo], companyType: master, industry: software, goal: 'review', dur: '45', cta: '' });
+assert.equal(budgetStrategy.primary.k, 'procurement');
+assert.equal(reviewStrategy.primary.k, 'seo');
+assert.notEqual(budgetStrategy.combination, reviewStrategy.combination);
+assert.notDeepEqual(budgetStrategy.focus, reviewStrategy.focus);
+assert.notDeepEqual(budgetStrategy.objections.map((item) => item.k), reviewStrategy.objections.map((item) => item.k));
+assert(budgetStrategy.tensions.some((item) => item.includes('Phòng mua')));
+assert(reviewStrategy.tensions.some((item) => item.includes('kỹ thuật')));
+assert.equal(budgetStrategy.flow.reduce((sum, step) => sum + step.m, 0), 15);
+assert.equal(reviewStrategy.flow.reduce((sum, step) => sum + step.m, 0), 45);
+assert.equal(rules.buildFlow({ goal: 'pitch', dur: '5' }).length, 3);
+assert.equal(rules.buildFlow({ goal: 'pitch', dur: '45' }).length, 6);
+
+const customCta = rules.buildStrategy({ aud: [ceo], companyType: growth, industry: software, goal: 'pitch', dur: '15', cta: 'Duyệt workshop kỹ thuật' });
+assert.equal(customCta.ask, 'Duyệt workshop kỹ thuật');
+
+const matrix = [];
+for (const goal of Object.keys(rules.GOAL_RULES)) {
+  for (const companyType of rules.COMPANY_TYPES) {
+    for (const industry of rules.INDUSTRIES) {
+      matrix.push(rules.buildStrategy({ aud: [ceo, seo, procurement], companyType, industry, goal, dur: '30', cta: '' }));
+    }
+  }
+}
+assert.equal(matrix.length, 250);
+assert.equal(new Set(matrix.map((strategy) => strategy.combination)).size, 250);
+assert(matrix.every((strategy) => strategy.focus.length >= 4));
+assert(matrix.every((strategy) => strategy.proof.length >= 3));
+assert(matrix.every((strategy) => strategy.avoid.length >= 3));
+assert(matrix.every((strategy) => strategy.audiencePlans.length === 3));
+assert(new Set(matrix.map((strategy) => strategy.focus.join('|'))).size >= 200);
+assert(new Set(matrix.map((strategy) => strategy.objections.map((item) => item.k).join('|'))).size >= 10);
+
 console.log('Pitch rule tests passed.');

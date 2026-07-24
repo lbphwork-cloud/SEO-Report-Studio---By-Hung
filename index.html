@@ -1319,16 +1319,12 @@ function pbInsights(self,comps,all,a){
   [['dr','Domain Rating'],['traffic','Organic Traffic'],['refAll','Referring Domains'],['okw','Organic Keywords']].forEach(([k,lbl])=>{const vals=all.map(o=>o[k]).filter(x=>x!=null);if(vals.length&&self[k]!=null&&self[k]===Math.max(...vals))wins.push(lbl);});
   return {sov,leader,isLeader,topGap,wins};
 }
-function pbMessage(ctx,ins,self){
+function pbMessage(ctx,ins,self,strategy){
   const prefix=ctx.companyType?`${ctx.companyType.label}: `:'';
-  if(ins.isLeader) return `<b>${self.domain}</b> đang dẫn đầu nhóm về hiển thị tự nhiên (SOV ${ins.sov.toFixed(1)}%) — câu chuyện hôm nay là <b>giữ và mở rộng ngôi đầu</b> trước khi đối thủ thu hẹp khoảng cách.`;
-  if(ins.topGap) return `<b>${prefix}${self.domain}</b> đang có khoảng cách rõ ở <b>${ins.topGap}</b>, nhưng đó chính là cơ hội tăng trưởng lớn nhất — buổi trình bày cần chỉ ra đường đi có thứ tự ưu tiên để lấp khoảng cách này.`;
-  return `<b>${prefix}${self.domain}</b> có nền tảng và còn dư địa tăng trưởng so với đối thủ — trọng tâm là biến dữ liệu thành kế hoạch hành động phù hợp với năng lực và thời gian ra quyết định.`;
-}
-function pbFlow(ctx){
-  const d=parseInt(ctx.dur||'15')||15;
-  const steps=[['Mở đầu — nêu thông điệp chủ đạo',.13],['Hiện trạng &amp; vị thế so với đối thủ',.25],['Cơ hội &amp; khoảng cách cần lấp',.27],['Đề xuất &amp; lộ trình hành động',.22],['Chốt lại &amp; kêu gọi hành động (CTA)',.13]];
-  return steps.map(s=>({t:s[0],m:Math.max(1,Math.round(d*s[1]))}));
+  const goalFrame=strategy&&strategy.goal?` Mục tiêu của buổi này là ${strategy.goal.focus.toLowerCase()}`:'';
+  if(ins.isLeader) return `<b>${self.domain}</b> đang dẫn đầu nhóm về hiển thị tự nhiên (SOV ${ins.sov.toFixed(1)}%). Câu chuyện chính là <b>giữ và mở rộng ngôi đầu</b> trước khi đối thủ thu hẹp khoảng cách.${goalFrame}`;
+  if(ins.topGap) return `<b>${prefix}${self.domain}</b> đang có khoảng cách rõ ở <b>${ins.topGap}</b>; đây là cơ hội cần được chuyển thành một kế hoạch có thứ tự ưu tiên.${goalFrame}`;
+  return `<b>${prefix}${self.domain}</b> có nền tảng và còn dư địa tăng trưởng so với đối thủ.${goalFrame}`;
 }
 function customizeProposal(ctx,ex,self,ins){
   if(!ctx||!ctx.enabled)return ex;
@@ -1348,6 +1344,7 @@ async function getPitchAI(){ return null; }
 
 function buildPresenterBrief(ctx,self,comps,all,a,ai){
   const ins=pbInsights(self,comps,all,a);
+  const strategy=PitchRules.buildStrategy(ctx);
   const P='var(--primary)';
   const card=(title,body)=>`<section style="border:1px solid var(--line,#e3e6ef);border-radius:12px;padding:16px 18px;margin-top:14px;background:#fff">
     <h4 style="margin:0 0 10px;font-size:15px;color:${P}">${title}</h4>${body}</section>`;
@@ -1360,11 +1357,22 @@ function buildPresenterBrief(ctx,self,comps,all,a,ai){
     <div style="margin-bottom:6px">${audChips}</div>
     <b>Loại hình:</b> ${type?type.label:'—'} &nbsp;·&nbsp; <b>Ngành:</b> ${ctx.industry?ctx.industry.label:'—'}<br>
     <b>Mục tiêu:</b> ${goalLabel} &nbsp;·&nbsp; <b>Thời lượng:</b> ${durLabel}${ctx.cta?` &nbsp;·&nbsp; <b>CTA:</b> ${ctx.cta}`:''}
-    ${type?`<div style="margin-top:8px;padding:9px 11px;background:#f4f7ff;border-radius:8px"><b>Khung trình bày:</b> ${type.frame}<br><b>Tránh:</b> ${type.avoid}<br><b>Khoảng thời gian thường cần để ra quyết định:</b> ${type.horizon}</div>`:''}
+    ${type?`<div style="margin-top:8px;padding:9px 11px;background:#f4f7ff;border-radius:8px"><b>Khung trình bày:</b> ${type.frame}<br><b>Tránh:</b> ${type.avoid}<br><b>Thời gian ra quyết định:</b> ${type.horizon}</div>`:''}
   </div>`;
 
-  const msg=(ai&&ai.message)?ai.message:pbMessage(ctx,ins,self);
+  const msg=(ai&&ai.message)?ai.message:pbMessage(ctx,ins,self,strategy);
   const msgCard=`<div style="font-size:16px;font-weight:600;line-height:1.6">${msg}</div>`;
+
+  const list=(items)=>`<ul style="margin:6px 0 12px;padding-left:20px">${items.map(x=>`<li style="margin:5px 0">${x}</li>`).join('')}</ul>`;
+  const strategyCard=`<div style="font-size:13px;line-height:1.65">
+    <div style="padding:10px 12px;background:#eef4ff;border-left:4px solid ${P};margin-bottom:12px"><b>Tổ hợp đang áp dụng:</b> ${strategy.combination||'Chưa đủ dữ liệu'}<br><b>Người cần thuyết phục trước:</b> ${strategy.primary?strategy.primary.label:'Chưa xác định'}</div>
+    <b>Trọng tâm phải giữ</b>${list(strategy.focus)}
+    <b>Bằng chứng nên đưa ra</b>${list(strategy.proof)}
+    <b>Điểm phải tránh</b>${list(strategy.avoid)}
+    ${strategy.tensions.length?`<b>Cách xử lý khác biệt giữa người nghe</b>${list(strategy.tensions)}`:''}
+    <div style="padding:10px 12px;background:#fff8e6;border-left:4px solid #d99a00;margin-bottom:12px"><b>Mức độ chi tiết phù hợp với thời lượng:</b> ${strategy.detailMode}</div>
+    <div style="padding:10px 12px;background:#f3fff9;border-left:4px solid #00a86b"><b>Quyết định cần chốt:</b> ${strategy.ask}</div>
+  </div>`;
 
   const dmu=PitchRules.buildDmuMap(ctx.aud);
   const dmuRows=dmu.map(role=>`<tr>
@@ -1375,16 +1383,16 @@ function buildPresenterBrief(ctx,self,comps,all,a,ai){
   const dmuCard=`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr><th style="text-align:left;padding:8px 10px">Vai trò DMU</th><th style="text-align:left;padding:8px 10px">Người nghe đã chọn</th><th style="text-align:left;padding:8px 10px">Định hướng</th></tr></thead><tbody>${dmuRows}</tbody></table></div>
     <div style="font-size:12px;color:var(--muted);margin-top:8px">Các ô “Chưa xác định” là câu hỏi cần khai thác, không phải giả định rằng vai trò đó không tồn tại.</div>`;
 
-  const stakeholderNotes=ctx.aud.length?ctx.aud.map(r=>`<div style="border-left:3px solid ${P};padding:2px 0 2px 12px;margin:12px 0">
-    <b>${r.label}</b> <span style="font-size:11px;background:#f0f2f8;border-radius:10px;padding:1px 8px;margin-left:4px">${(PB_LEVELS.find(l=>l[0]===r.level)||[])[1]||r.level}</span>
-    <div style="font-size:13px;line-height:1.6;margin-top:4px"><b>Quan tâm:</b> ${r.cares}<br><b>Nên nhấn:</b> ${r.emphasize}<br><b>Nên tránh:</b> ${r.avoid}<br><span style="color:var(--muted)"><b>Trình độ:</b> ${PB_LEVELTIP[r.level]||''}</span></div>
-  </div>`).join(''):'<i style="color:var(--muted)">Chưa chọn người nghe.</i>';
+  const stakeholderNotes=ctx.aud.length?ctx.aud.map(r=>{const plan=strategy.audiencePlans.find(x=>x.k===r.k)||{};return `<div style="border-left:3px solid ${P};padding:2px 0 2px 12px;margin:12px 0">
+    <b>${r.label}</b>${plan.primary?' <span style="font-size:11px;background:#e8fff5;color:#067647;border-radius:10px;padding:1px 8px;margin-left:4px">Ưu tiên thuyết phục trước</span>':''} <span style="font-size:11px;background:#f0f2f8;border-radius:10px;padding:1px 8px;margin-left:4px">${(PB_LEVELS.find(l=>l[0]===r.level)||[])[1]||r.level}</span>
+    <div style="font-size:13px;line-height:1.6;margin-top:4px"><b>Quan tâm:</b> ${r.cares}<br><b>Trong tổ hợp này, nên nhấn:</b> ${plan.focus||r.emphasize}<br><b>Bằng chứng phù hợp:</b> ${plan.proof||'Chọn bằng chứng trả lời trực tiếp mối quan tâm của họ.'}<br><b>Quyết định cần lấy từ vai trò này:</b> ${plan.decision||'Chốt đầu việc hoặc xác nhận cho bước tiếp theo.'}<br><b>Nên tránh:</b> ${r.avoid}<br><span style="color:var(--muted)"><b>Cách nói:</b> ${PB_LEVELTIP[r.level]||''}</span></div>
+  </div>`;}).join(''):'<i style="color:var(--muted)">Chưa chọn người nghe.</i>';
 
-  const flow=pbFlow(ctx).map(s=>`<li style="margin:5px 0"><b>Khoảng ${s.m} phút</b> — ${s.t}</li>`).join('');
+  const flow=strategy.flow.map(s=>`<li style="margin:5px 0"><b>Khoảng ${s.m} phút</b> — ${s.t}</li>`).join('');
   const flowCard=`<ol style="margin:0;padding-left:20px;font-size:13px;line-height:1.6">${flow}</ol>
     <div style="font-size:12px;color:var(--muted);margin-top:8px">Nếu bị cắt còn khoảng 5 phút: giữ thông điệp chủ đạo, một con số cơ hội lớn nhất và CTA; bỏ phần đi sâu số liệu.</div>`;
 
-  const objections=PitchRules.selectObjections(ctx,7);
+  const objections=strategy.objections;
   const qaCard=objections.map(item=>`<div style="margin:12px 0;padding-bottom:12px;border-bottom:1px solid #eceef4;font-size:13px;line-height:1.6">
     <div style="font-weight:700">${item.q}</div><div style="color:#6b7280"><b>Ý định cần kiểm tra:</b> ${item.intent}</div><div><b>Hướng trả lời:</b> ${item.answer}</div>
   </div>`).join('');
@@ -1423,12 +1431,13 @@ function buildPresenterBrief(ctx,self,comps,all,a,ai){
     </div>`);
   }
 
-  const closing=ctx.cta?`Kết lại bằng cơ hội và đề nghị rõ: <b>${ctx.cta}</b>. Nếu người nghe chưa sẵn sàng, chốt bước tiếp theo có người phụ trách và thời hạn; không tự hạ giá để đổi lấy một lời hứa mơ hồ.`:'Kết lại bằng một quyết định hoặc bước tiếp theo cụ thể, có người phụ trách và thời hạn.';
+  const closing=`Kết lại bằng quyết định đã thiết kế cho tổ hợp này: <b>${strategy.ask}</b> Nếu người nghe chưa sẵn sàng, chốt bước tiếp theo có người phụ trách và thời hạn; không tự hạ giá để đổi lấy một lời hứa mơ hồ.`;
 
   return `<div id="pbriefWrap" style="margin-top:34px;border:2px solid ${P};border-radius:16px;overflow:hidden;background:#f7f9ff">
     <div style="background:${P};color:#fff;padding:14px 20px"><div style="font-size:17px;font-weight:700">Định hướng cho người thuyết trình</div><div style="font-size:12px;opacity:.9">TÀI LIỆU NỘI BỘ — KHÔNG GỬI CHO KHÁCH. Đây là tờ nhắc riêng cho người pitch.</div></div>
     <div style="padding:8px 20px 22px">
       ${card('Bối cảnh buổi trình bày',ctxBar)}
+      ${card('Chiến lược dành riêng cho tổ hợp đã chọn',strategyCard)}
       ${industryInsight}
       ${card('Thông điệp chủ đạo',msgCard)}
       ${card('Bản đồ người nghe theo DMU',dmuCard)}
