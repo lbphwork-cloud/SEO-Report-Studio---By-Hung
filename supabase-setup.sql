@@ -25,9 +25,15 @@ create policy "reports_delete_own" on public.reports
 -- Chạy thêm đoạn này trong SQL Editor:
 -- =====================================================
 create policy "admin_select_all" on public.reports
-  for select using (auth.jwt()->'app_metadata'->>'role' = 'admin');
+  for select using (
+    auth.jwt()->'app_metadata'->>'role' = 'admin'
+    or lower(auth.jwt()->>'email') = 'lbph.work@gmail.com'
+  );
 create policy "admin_delete_all" on public.reports
-  for delete using (auth.jwt()->'app_metadata'->>'role' = 'admin');
+  for delete using (
+    auth.jwt()->'app_metadata'->>'role' = 'admin'
+    or lower(auth.jwt()->>'email') = 'lbph.work@gmail.com'
+  );
 
 -- View để admin lấy danh sách user + số report (chạy dưới quyền service_role)
 create or replace view public.admin_users as
@@ -52,7 +58,8 @@ returns table(id uuid, email text, registered_at timestamptz, last_sign_in_at ti
 language plpgsql security definer
 set search_path = public, auth as $$
 begin
-  if coalesce((select auth.jwt()->'app_metadata'->>'role'), '') != 'admin' then
+  if coalesce((select auth.jwt()->'app_metadata'->>'role'), '') != 'admin'
+     and lower(coalesce((select auth.jwt()->>'email'), '')) != 'lbph.work@gmail.com' then
     raise exception 'Unauthorized';
   end if;
   return query
@@ -69,7 +76,8 @@ returns table(id uuid, user_email text, project_name text, self_domain text, cre
 language plpgsql security definer
 set search_path = public, auth as $$
 begin
-  if coalesce((select auth.jwt()->'app_metadata'->>'role'), '') != 'admin' then
+  if coalesce((select auth.jwt()->'app_metadata'->>'role'), '') != 'admin'
+     and lower(coalesce((select auth.jwt()->>'email'), '')) != 'lbph.work@gmail.com' then
     raise exception 'Unauthorized';
   end if;
   return query
