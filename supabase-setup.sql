@@ -25,9 +25,9 @@ create policy "reports_delete_own" on public.reports
 -- Chạy thêm đoạn này trong SQL Editor:
 -- =====================================================
 create policy "admin_select_all" on public.reports
-  for select using (auth.jwt()->>'email' = 'lbph.work@gmail.com');
+  for select using (auth.jwt()->'app_metadata'->>'role' = 'admin');
 create policy "admin_delete_all" on public.reports
-  for delete using (auth.jwt()->>'email' = 'lbph.work@gmail.com');
+  for delete using (auth.jwt()->'app_metadata'->>'role' = 'admin');
 
 -- View để admin lấy danh sách user + số report (chạy dưới quyền service_role)
 create or replace view public.admin_users as
@@ -49,9 +49,10 @@ grant select on public.admin_users to authenticated;
 -- RLS không áp dụng cho view, nên ta dùng function thay thế:
 create or replace function public.get_admin_users()
 returns table(id uuid, email text, registered_at timestamptz, last_sign_in_at timestamptz, report_count bigint)
-language plpgsql security definer as $$
+language plpgsql security definer
+set search_path = public, auth as $$
 begin
-  if (select auth.jwt()->>'email') != 'lbph.work@gmail.com' then
+  if coalesce((select auth.jwt()->'app_metadata'->>'role'), '') != 'admin' then
     raise exception 'Unauthorized';
   end if;
   return query
@@ -65,9 +66,10 @@ $$;
 -- Function lấy tất cả reports (admin only)
 create or replace function public.get_admin_reports(p_user_id uuid default null)
 returns table(id uuid, user_email text, project_name text, self_domain text, created_at timestamptz)
-language plpgsql security definer as $$
+language plpgsql security definer
+set search_path = public, auth as $$
 begin
-  if (select auth.jwt()->>'email') != 'lbph.work@gmail.com' then
+  if coalesce((select auth.jwt()->'app_metadata'->>'role'), '') != 'admin' then
     raise exception 'Unauthorized';
   end if;
   return query
@@ -78,3 +80,10 @@ begin
     order by r.created_at desc;
 end;
 $$;
+
+
+-- Chỉ role authenticated được gọi các RPC quản trị; mỗi function vẫn tự kiểm tra app_metadata.role.
+revoke all on function public.get_admin_users() from public;
+revoke all on function public.get_admin_reports(uuid) from public;
+grant execute on function public.get_admin_users() to authenticated;
+grant execute on function public.get_admin_reports(uuid) to authenticated;

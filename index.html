@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SEO Report Studio</title>
+<title>SEO Report Studio | SEONGON</title>
+<meta name="description" content="Tạo báo cáo so sánh hiệu suất SEO từ dữ liệu Ahrefs với biểu đồ, SWOT và executive summary.">
+<meta name="theme-color" content="#004AEF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -23,6 +25,10 @@
     --card:#ffffff;
   }
   *{box-sizing:border-box;margin:0;padding:0}
+  .skip-link{position:fixed;left:16px;top:-80px;z-index:999;background:#fff;color:#004AEF;padding:10px 14px;border-radius:8px;font-weight:700}
+  .skip-link:focus{top:16px}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #FFCE00;outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
   body{font-family:'Space Grotesk',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
   .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
 
@@ -31,7 +37,7 @@
   .config h1{font-size:20px;font-weight:700;margin-bottom:4px}
   .config .sub{color:var(--muted);font-size:13px;margin-bottom:20px}
   .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-  .field{display:flex;flex-direction:column;gap:6px}
+  .field{display:flex;flex-direction:column;gap:6px;min-width:0}
   .field.full{grid-column:1/-1}
   label{font-size:13px;font-weight:600}
   label small{font-weight:400;color:var(--muted)}
@@ -91,7 +97,7 @@
   .stat .k{font-size:12px;color:var(--muted);font-weight:500}
   .stat .v{font-size:26px;font-weight:700;margin-top:2px;color:var(--primary)}
   .stat .d{font-size:12px;font-weight:600;margin-top:2px}
-  .up{color:#16a34a}.down{color:#dc2626}
+  .up{color:#08783e}.down{color:#b91c1c}
 
   /* charts */
   .chartwrap{display:grid;grid-template-columns:1fr 1fr;gap:22px}
@@ -167,9 +173,8 @@
   .savedhdr h3{margin-bottom:0}
   .savedcount{font-size:12px;color:var(--muted);font-weight:500}
   .savedsearch{position:relative;flex:1;min-width:200px}
-  .savedsearch input{width:100%;font-family:inherit;font-size:13px;padding:9px 12px 9px 34px;border:1px solid var(--line);border-radius:9px;background:#fff}
+  .savedsearch input{width:100%;font-family:inherit;font-size:13px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#fff}
   .savedsearch input:focus{outline:2px solid var(--primary);border-color:transparent}
-  .savedsearch::before{content:"🔍";position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none;opacity:.6}
   .savedlist{display:flex;flex-direction:column;gap:8px}
   .savedlist.scroll-on{max-height:calc(72px * 5 + 32px);overflow-y:auto;padding-right:6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-top:8px;padding-bottom:8px}
   .savedlist.scroll-on::-webkit-scrollbar{width:6px}
@@ -267,7 +272,17 @@
   .editnote{font-size:12.5px;color:var(--primary);font-weight:500;display:none;align-items:center}
   #report.editing .editnote{display:flex}
 
-  @media(max-width:760px){.grid,.swot{grid-template-columns:1fr}}
+  @media(max-width:760px){
+    .grid,.swot{grid-template-columns:minmax(0,1fr)}
+    .wrap{padding:22px 12px 64px}
+    .config{padding:20px 16px}
+    .config h1{font-size:25px}
+    .methodrow{flex-direction:column}
+    .mopt{min-width:0;width:100%}
+    .selector{padding:16px}
+    .rephead{padding:26px 20px}
+    .section{padding:20px 16px}
+  }
   @media print{
     .config,.no-print,.toolbar,.sec-ctrl{display:none!important}
     .rsection.sec-off{display:none!important}
@@ -284,8 +299,8 @@
   .config h1{color:#00ffaa;font-size:30px;letter-spacing:.5px;text-transform:uppercase}
   .config .sub{color:rgba(255,255,255,.82)}
   .config .grid label{color:#fff}
-  .config .grid label small{color:rgba(255,255,255,.72)}
-  .config .grid .hint{color:rgba(255,255,255,.78)}
+  .config .grid label small{color:#fff}
+  .config .grid .hint{color:rgba(255,255,255,.9)}
   .btn{background:#00ffaa;color:#013b29}
   .btn:hover{opacity:.88}
   .btn.ghost{background:#fff;color:var(--ink)}
@@ -294,7 +309,7 @@
     border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:11px 13px;cursor:pointer;color:#fff;font-weight:600;font-size:13.5px}
   .mopt:hover{background:rgba(255,255,255,.16)}
   .mopt input{margin-top:2px;accent-color:#00ffaa;width:16px;height:16px;flex:none}
-  .mopt small{color:rgba(255,255,255,.72);font-weight:400}
+  .mopt small{color:#fff;font-weight:400}
   .guidebtn{flex:none;white-space:nowrap}
   .logobox{margin-top:8px;display:flex;align-items:center;min-height:40px}
   .logoprev{height:30px;max-width:100%;object-fit:contain;object-position:left center;display:none}
@@ -307,7 +322,7 @@
   .filepick input[type=file]{display:none}
   .fpbtn{flex:none;background:#eef0f6;border:1px solid var(--line);border-radius:7px;padding:8px 14px;font-size:13px;font-weight:600;color:var(--ink)}
   .fpname{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .fpname.ok{color:#0a8f5b;font-weight:600}
+  .fpname.ok{color:#087044;font-weight:600}
   .fpchk{font-size:13px;padding:9px 16px}
   .takeaway{margin-top:16px;background:color-mix(in srgb,var(--primary) 6%,#fff);border:1px solid color-mix(in srgb,var(--primary) 18%,#fff);border-left:4px solid var(--primary);border-radius:0 10px 10px 0;padding:12px 16px;font-size:13.5px;line-height:1.65}
   .takeaway b{color:var(--primary)}
@@ -315,11 +330,12 @@
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
 
 <!-- ====== AUTH OVERLAY ====== -->
 <div class="authwrap" id="authwrap">
   <div class="authcard">
-    <h2>🔐 SEO Report Studio</h2>
+    <h2>SEO Report Studio</h2>
     <p class="sub">Đăng nhập để lưu &amp; quản lý báo cáo của bạn.</p>
     <div class="authtabs">
       <button id="tabLogin" class="on" onclick="authTab('login')">Đăng nhập</button>
@@ -334,24 +350,24 @@
   </div>
 </div>
 
-<div class="wrap">
+<main class="wrap" id="main-content">
 
   <!-- account bar -->
   <div class="acctbar" id="acctbar">
-    <div class="who">👤 <b id="acctEmail"></b></div>
+    <div class="who"><b id="acctEmail"></b></div>
     <div class="acts">
-      <button class="btn-admin" id="btnAdmin" style="display:none" onclick="toggleAdmin()">⚙️ Admin</button>
-      <button class="btn-saved" onclick="toggleSaved()">📂 Báo cáo đã lưu</button>
+      <button class="btn-admin" id="btnAdmin" style="display:none" onclick="toggleAdmin()">Admin</button>
+      <button class="btn-saved" onclick="toggleSaved()">Báo cáo đã lưu</button>
       <button class="btn-logout" onclick="authLogout()">Đăng xuất</button>
     </div>
   </div>
 
   <!-- admin panel (chỉ admin thấy) -->
   <div class="admin-panel" id="adminPanel">
-    <h3>⚙️ Quản trị hệ thống</h3>
+    <h3>Quản trị hệ thống</h3>
     <div class="admin-tabs">
-      <button class="on" id="tabUsers" onclick="adminTab('users')">👤 Tài khoản</button>
-      <button id="tabReports" onclick="adminTab('reports')">📄 Tất cả báo cáo</button>
+      <button class="on" id="tabUsers" onclick="adminTab('users')">Tài khoản</button>
+      <button id="tabReports" onclick="adminTab('reports')">Tất cả báo cáo</button>
     </div>
     <div id="adminContent"><p style="color:var(--muted);font-size:13px">Đang tải…</p></div>
   </div>
@@ -359,12 +375,12 @@
   <!-- saved reports drawer -->
   <div class="saved" id="savedPanel">
     <div class="savedhdr">
-      <h3>📂 Báo cáo đã lưu <span class="savedcount" id="savedCount"></span></h3>
+      <h3>Báo cáo đã lưu <span class="savedcount" id="savedCount"></span></h3>
       <div class="savedsearch"><input type="search" id="savedSearch" placeholder="Tìm theo tên Project hoặc domain…" oninput="filterSaved()"></div>
     </div>
     <div class="savedactions">
       <label><input type="checkbox" id="savedSelectAll" onchange="toggleSavedSelectAll(this.checked)"> Chọn tất cả</label>
-      <button class="btn-del-sel" id="btnDelSel" onclick="deleteSelected()">🗑 Xoá mục đã chọn</button>
+      <button class="btn-del-sel" id="btnDelSel" onclick="deleteSelected()">Xoá mục đã chọn</button>
     </div>
     <div class="savedlist" id="savedList"><p style="color:var(--muted);font-size:13px">Đang tải…</p></div>
   </div>
@@ -389,7 +405,7 @@
         <label class="filepick">
           <input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
           <span class="fpbtn">Chọn tệp</span>
-          <span class="fpname ok" id="fileName">✓ Đã nạp sẵn file mẫu — 3 domain (bấm để thay)</span>
+          <span class="fpname ok" id="fileName">Đã nạp sẵn file mẫu — 3 domain (bấm để thay)</span>
         </label>
       </div>
 
@@ -423,30 +439,20 @@
           <label class="mopt"><input type="radio" name="method" value="rule" checked onchange="onMethod()">
             <span>Rule-based <small>— miễn phí, chạy ngay, không cần API. Suy luận bằng công thức dựng sẵn.</small></span></label>
           <label class="mopt"><input type="radio" name="method" value="claude" onchange="onMethod()">
-            <span>Claude AI <small>— văn phong tự nhiên hơn. Bắt buộc nhập API key của bạn (bạn tự trả phí).</small></span></label>
+            <span>Claude AI <small>— văn phong tự nhiên hơn, dùng API key được cấu hình an toàn trên server.</small></span></label>
         </div>
         <div id="claudeOpts" style="display:none">
-          <div class="grid" style="margin-top:14px">
-            <div class="field">
-              <label>Model Claude <small style="font-weight:400;color:var(--muted)">— Nghèo thì cứ chọn Haiku cho rẻ 🙂</small></label>
-              <select id="modelSel">
-                <option value="claude-haiku-4-5" selected>Haiku — rẻ &amp; nhanh nhất</option>
-                <option value="claude-sonnet-4-6">Sonnet — cân bằng</option>
-                <option value="claude-opus-4-8">Opus — mạnh nhất (đắt nhất)</option>
-              </select>
-              <div style="margin-top:8px;padding:12px 16px;background:linear-gradient(135deg,#ffe0f0,#fff0e0);border:1px solid #ffb6d3;border-radius:10px;font-size:13px;line-height:1.6">
-                💕 <b>Riêng các bạn nữ xinh đẹp chưa có gia đình</b><br><a href="javascript:void(0)" onclick="alert('Chuyển khoản với nội dung: Số Zalo của bạn\nSố tiền: 100.000đ\nSTK: 998999889\nNgân hàng: MB Bank\n\nChuyển khoản xong sẽ có anh Hưng đẹp trai kết nối hướng dẫn kết nối API miễn phí 💁‍♂️')" style="color:#e91e8c;font-weight:700;text-decoration:underline;cursor:pointer">→ bấm vào đây để được hướng dẫn kết nối API miễn phí ^^</a>
-              </div>
+          <div class="field" style="margin-top:14px">
+            <label>Model Claude</label>
+            <select id="modelSel">
+              <option value="claude-haiku-4-5" selected>Haiku — nhanh, tiết kiệm</option>
+              <option value="claude-sonnet-4-6">Sonnet — cân bằng</option>
+              <option value="claude-opus-4-8">Opus — chất lượng cao</option>
+            </select>
+            <div style="margin-top:8px;padding:12px 16px;background:linear-gradient(135deg,#ffe0f0,#fff0e0);border:1px solid #ffb6d3;border-radius:10px;font-size:13px;line-height:1.6;color:#16162a">
+              💕 <b>Riêng các bạn nữ xinh đẹp chưa có gia đình</b><br><a href="guide.html" target="_blank" rel="noopener noreferrer" style="color:#b31264;font-weight:700;text-decoration:underline">Bấm vào đây để xem hướng dẫn kết nối API</a>
             </div>
-            <div class="field">
-              <label>Claude API key <small>(sk-ant-…)</small></label>
-              <input type="password" id="apiKey" placeholder="sk-ant-..." oninput="saveKey()">
-              <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-                <button type="button" class="btn fpchk" id="checkKeyBtn" onclick="checkKey()">✓ Kiểm tra key</button>
-                <button type="button" class="btn ghost fpchk" onclick="window.open('guide.html','_blank')">📖 Hướng dẫn</button>
-              </div>
-              <span class="hint">Key lưu trong trình duyệt của bạn &amp; gọi thẳng Anthropic — KHÔNG qua server chúng tôi. <a href="guide.html" target="_blank" style="color:#00ffaa;font-weight:600">Chưa có key? Xem hướng dẫn →</a></span>
-            </div>
+            <span class="hint">API key do người quản trị cấu hình trong biến môi trường ANTHROPIC_API_KEY; key không được nhập hoặc lưu ở trình duyệt.</span>
           </div>
           <div class="field" style="margin-top:14px">
             <label>Ghi chú riêng cho Claude <small>(tùy chọn — hướng dẫn cho riêng báo cáo này)</small></label>
@@ -461,7 +467,7 @@
         <label class="filepick">
           <input type="file" id="logoInput" accept="image/*">
           <span class="fpbtn">Chọn tệp</span>
-          <span class="fpname ok" id="logoName">✓ Đã chọn sẵn logo SEONGON (bấm để thay)</span>
+          <span class="fpname ok" id="logoName">Đã chọn sẵn logo SEONGON (bấm để thay)</span>
         </label>
         <div class="logobox" id="logoBox" style="display:none"><img id="logoPrev" class="logoprev" alt="our logo"></div>
       </div>
@@ -484,7 +490,7 @@
         <div class="shint">Tất cả đều là tùy chọn — tích mục bạn cần (ít nhất 1). Khi tích, hệ thống gợi ý thêm các mục liên quan để báo cáo trọn vẹn mà không tạo thừa.</div>
         <div class="seclist" id="seclist"></div>
         <div class="suggest" id="suggest">
-          <div class="sg-label">💡 Gợi ý kèm theo:</div>
+          <div class="sg-label">Gợi ý kèm theo:</div>
           <div class="sg-row" id="sgRow"></div>
         </div>
       </div>
@@ -497,6 +503,11 @@
       .pbmod .pbfield{margin-top:14px}
       .pbmod .pbfield>label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
       .pbmod .pbfield small{font-weight:400;color:var(--muted)}
+      .config .pbmod,.config .pbmod label,.config .pbmod-toggle,.config .pbmod-toggle b,.config .pbmod .shint,.config .pbmod .pbfield>label,.config .pbmod .audother label,.config .pbmod .pbadv summary{color:#fff}
+      .config .pbmod small,.config .pbmod .hint{color:#fff}
+      .config .pbmod{border-color:rgba(255,255,255,.55);background:rgba(0,0,0,.12)}
+      .config .pbmod .auditem{border-color:rgba(255,255,255,.42);background:rgba(255,255,255,.08)}
+      .api-required{display:none;margin-top:8px;padding:9px 11px;border:1px solid rgba(255,255,255,.45);border-radius:8px;color:#fff;font-size:12px;line-height:1.5}
       .pbgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       @media(max-width:640px){.pbgrid{grid-template-columns:1fr}}
       .audlist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -513,7 +524,7 @@
     <div class="field pbmod">
       <label class="pbmod-toggle">
         <input type="checkbox" id="pbEnable" onchange="onPbToggle()">
-        <span><b>🎤 Thêm "Định hướng trình bày" cho người pitch</b> <small>— tùy chọn. Tạo thêm bản hướng dẫn NỘI BỘ cho người thuyết trình &amp; tùy biến proposal theo người nghe. Không tích thì báo cáo chạy y như cũ.</small></span>
+        <span><b>Thêm "Định hướng trình bày" cho người pitch</b> <small>— tùy chọn. Tạo thêm bản hướng dẫn NỘI BỘ cho người thuyết trình &amp; tùy biến proposal theo người nghe. Không tích thì báo cáo chạy y như cũ.</small></span>
       </label>
       <div id="pbOpts" style="display:none">
         <div class="shint" style="margin-top:12px">Điền thông tin buổi trình bày → hệ thống (1) <b>tùy biến proposal cho khách</b> theo người nghe &amp; ngành, và (2) sinh riêng bản <b>"Định hướng cho người thuyết trình"</b> (chỉ bạn thấy).</div>
@@ -530,10 +541,17 @@
 
         <div class="pbgrid" style="margin-top:14px">
           <div class="pbfield" style="margin-top:0">
+            <label>Loại hình doanh nghiệp</label>
+            <select id="pbCompanyType"></select>
+          </div>
+          <div class="pbfield" style="margin-top:0">
             <label>Ngành của công ty</label>
             <select id="pbIndustry" onchange="syncIndustryOther()"></select>
-            <input type="text" id="pbIndustryOther" placeholder="Nhập ngành…" style="display:none;margin-top:8px">
+            <input type="text" id="pbIndustryOther" placeholder="Nhập ngành để API phân tích…" style="display:none;margin-top:8px">
+            <div class="api-required" id="industryApiHint">Ngành Other cần kết nối API để tạo ngữ cảnh ngành. Hệ thống sẽ không tự suy đoán bằng rule base.</div>
           </div>
+        </div>
+        <div class="pbgrid" style="margin-top:14px">
           <div class="pbfield" style="margin-top:0">
             <label>Mục tiêu buổi trình bày</label>
             <select id="pbGoal"></select>
@@ -541,7 +559,7 @@
         </div>
 
         <details class="pbadv">
-          <summary>⚙️ Tùy chọn nâng cao (thời lượng, CTA)</summary>
+          <summary>Tùy chọn nâng cao (thời lượng, CTA)</summary>
           <div class="pbgrid">
             <div class="pbfield" style="margin-top:0">
               <label>Thời lượng trình bày</label>
@@ -568,7 +586,7 @@
     </div>
 
     <div class="actions">
-      <button class="btn" id="genBtn">⚡ Tạo báo cáo</button>
+      <button class="btn" id="genBtn">Tạo báo cáo</button>
       <button class="btn ghost" id="dlBtn" style="display:none">⬇ Tải báo cáo HTML</button>
     </div>
     <div class="err" id="err"></div>
@@ -579,13 +597,15 @@
 
 </div>
 
+<script src="pitch-rules.js"></script>
 <script>
 /* ---------------- Helpers ---------------- */
 const $ = s => document.querySelector(s);
 const num = v => (v===null||v===undefined||v==='')?null:(typeof v==='number'?v:parseFloat(String(v).replace(/[, ]/g,''))||null);
 const fmt = v => v===null?'—':v.toLocaleString('en-US',{maximumFractionDigits: v<10?2:0});
 const fmtMoney = v => v===null?'—':'$'+v.toLocaleString('en-US',{maximumFractionDigits:0});
-function cleanDomain(d){return String(d||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,'').replace(/\/$/,'');}
+function cleanDomain(d){return String(d||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,'').replace(/[^a-z0-9.-]/g,'').replace(/^\.+|\.+$/g,'');}
+function cleanText(v){return String(v||'').replace(/[<>&\"'`]/g,'').replace(/[\u0000-\u001f]/g,' ').trim().slice(0,300);}
 
 const COLS = {
   target:'Target', ur:'URL Rating', dr:'Domain Rating', rank:'Ahrefs Rank',
@@ -607,12 +627,12 @@ $('#cPrimary').addEventListener('input',e=>$('#cPrimaryHex').value=e.target.valu
 $('#cPrimaryHex').addEventListener('input',e=>{if(/^#[0-9a-f]{6}$/i.test(e.target.value))$('#cPrimary').value=e.target.value;});
 $('#logoInput').addEventListener('change',e=>{
   const f=e.target.files[0]; if(!f)return;
-  const nm=$('#logoName');if(nm){nm.textContent='✓ '+f.name;nm.classList.add('ok');}
+  const nm=$('#logoName');if(nm){nm.textContent=''+f.name;nm.classList.add('ok');}
   const r=new FileReader(); r.onload=ev=>{const p=$('#logoPrev');p.src=ev.target.result;p.style.display='block';$('#logoBox').style.display='flex';}; r.readAsDataURL(f);
 });
 $('#clientLogoInput').addEventListener('change',e=>{
   const f=e.target.files[0]; if(!f)return;
-  const nm=$('#clientLogoName');if(nm){nm.textContent='✓ '+f.name;nm.classList.add('ok');}
+  const nm=$('#clientLogoName');if(nm){nm.textContent=''+f.name;nm.classList.add('ok');}
   const r=new FileReader(); r.onload=ev=>{const p=$('#clientLogoPrev');p.src=ev.target.result;p.style.display='block';$('#clientLogoBox').style.display='flex';}; r.readAsDataURL(f);
 });
 
@@ -625,7 +645,7 @@ $('#fileInput').addEventListener('change',e=>{
       const wb=XLSX.read(ev.target.result,{type:'array'});
       const ws=wb.Sheets[wb.SheetNames[0]];
       STATE.rows=XLSX.utils.sheet_to_json(ws,{defval:null});
-      const fh=$('#fileName');if(fh){fh.textContent='✓ '+f.name+' ('+STATE.rows.length+' domain)';fh.classList.add('ok');}
+      const fh=$('#fileName');if(fh){fh.textContent=''+f.name+' ('+STATE.rows.length+' domain)';fh.classList.add('ok');}
       showErr('');
     }catch(err){showErr('Không đọc được file: '+err.message);}
   };
@@ -636,7 +656,7 @@ function showErr(m){const e=$('#err');e.textContent=m;e.style.display=m?'block':
 /* ---------------- Build domain object ---------------- */
 function rowToObj(r){
   const o={};
-  for(const k in COLS){o[k]=(k==='target'||k==='countries')?r[COLS[k]]:num(r[COLS[k]]);}
+  for(const k in COLS){o[k]=(k==='target'||k==='countries')?cleanText(r[COLS[k]]):num(r[COLS[k]]);}
   o.domain=cleanDomain(o.target);
   o.trPerKw=(o.traffic&&o.okw)?o.traffic/o.okw:null;
   o.blPerRef=(o.blAll&&o.refAll)?o.blAll/o.refAll:null;
@@ -700,37 +720,14 @@ function syncSelectAll(){
 }
 renderSeclist();
 
-/* ---------------- Phương pháp (rule vs Claude) + lưu key ---------------- */
+/* ---------------- Phương pháp (rule vs Claude) ---------------- */
 function onMethod(){ syncClaudeBox(); }
 function syncClaudeBox(){
   const mainClaude=((document.querySelector('input[name=method]:checked')||{}).value)==='claude';
   const pbClaude=((document.querySelector('input[name=pbengine]:checked')||{}).value)==='claude'
                  && !!($('#pbEnable')&&$('#pbEnable').checked);
-  const want=mainClaude||pbClaude;
-  const o=$('#claudeOpts'); if(o)o.style.display=want?'block':'none';
-  const k=$('#apiKey'); if(k)k.required=want;
+  const o=$('#claudeOpts'); if(o)o.style.display=(mainClaude||pbClaude)?'block':'none';
 }
-function saveKey(){try{localStorage.setItem('claude_api_key',((($('#apiKey')||{}).value)||'').trim());}catch(e){}}
-async function checkKey(){
-  const key=((($('#apiKey')||{}).value)||'').trim();
-  const st=$('#aiStatus'), btn=$('#checkKeyBtn');
-  if(!key){if(st){st.style.color='#ffd23f';st.textContent='⚠️ Bạn chưa nhập API key.';}return;}
-  const model=($('#modelSel')&&$('#modelSel').value)||'claude-haiku-4-5';
-  if(st){st.style.color='#00ffaa';st.textContent='⏳ Đang kiểm tra key…';}
-  if(btn){btn.disabled=true;btn.textContent='⏳ Đang kiểm tra…';}
-  try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',
-      headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model,max_tokens:1,messages:[{role:'user',content:'hi'}]})
-    });
-    const d=await res.json().catch(()=>({}));
-    if(res.ok){if(st){st.style.color='#00ffaa';st.textContent='✅ Key hợp lệ & còn dùng được ('+model+'). Sẵn sàng tạo báo cáo bằng Claude.';}}
-    else{if(st){st.style.color='#ff6b6b';st.textContent='❌ '+((d&&d.error&&d.error.message)||('Lỗi HTTP '+res.status));}}
-  }catch(e){if(st){st.style.color='#ff6b6b';st.textContent='❌ Lỗi kết nối: '+(e.message||e);}}
-  if(btn){btn.disabled=false;btn.textContent='✓ Kiểm tra key';}
-}
-function loadKey(){try{const k=localStorage.getItem('claude_api_key');if(k&&$('#apiKey'))$('#apiKey').value=k;}catch(e){}}
 
 /* ---------------- Dữ liệu demo + logo mặc định (thay thế được) ---------------- */
 const DEFAULT_XLSX_B64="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";
@@ -742,7 +739,6 @@ function setDefaultLogo(){const p=$('#logoPrev');if(p&&!p.getAttribute('src')){p
 
 loadDefaultData();
 setDefaultLogo();
-loadKey();
 onMethod();
 
 /* ---------------- Generate ---------------- */
@@ -758,8 +754,7 @@ $('#genBtn').addEventListener('click',async ()=>{
   if(!comps.length){showErr('File chỉ có 1 domain — cần thêm domain đối thủ để so sánh.');return;}
   if(!selectedKeys().length){showErr('Hãy tích ít nhất 1 mục để đưa vào báo cáo.');return;}
   const method=(document.querySelector('input[name=method]:checked')||{}).value;
-  if(method==='claude' && !((($('#apiKey')||{}).value)||'').trim()){
-    showErr('Bạn đang chọn "Claude AI" — hãy nhập API key, hoặc chuyển sang Rule-based.');return;}
+
   STATE.self=self; STATE.comps=comps; STATE.all=all;
   showErr('');
   await generate();
@@ -770,26 +765,27 @@ function setStatus(m){const e=$('#aiStatus');if(e)e.textContent=m||'';}
 async function generate(){
   let ai=null, pbAI=null;
   const pb=collectPitch();
+  if(!(await resolveCustomIndustry(pb))){$('#genBtn').textContent='Tạo báo cáo';return;}
   const wantAI=((document.querySelector('input[name=method]:checked')||{}).value)==='claude';
   if(wantAI){
-    setStatus('🤖 Đang nhờ Claude viết nhận định...');
-    try{ ai=await getAINarrative(); setStatus('✓ Đã dùng nhận định từ Claude ('+(($('#modelSel')||{}).value||'')+').'); }
-    catch(e){ ai=null; setStatus('⚠️ Không gọi được Claude ('+(e.message||e)+') — đã tự chuyển sang nhận định rule-based.'); }
+    setStatus('Đang nhờ Claude viết nhận định...');
+    try{ ai=await getAINarrative(); setStatus('Đã dùng nhận định từ Claude ('+(($('#modelSel')||{}).value||'')+').'); }
+    catch(e){ ai=null; setStatus('Cảnh báo: Không gọi được Claude ('+(e.message||e)+') — đã tự chuyển sang nhận định rule-based.'); }
   } else setStatus('');
   if(pb.enabled&&pb.engine==='claude'){
-    setStatus('🤖 Đang nhờ Claude soạn định hướng trình bày...');
+    setStatus('Đang nhờ Claude soạn định hướng trình bày...');
     try{ const {self,comps,all}=STATE; const a=analyze(self,comps,all); const ins=pbInsights(self,comps,all,a);
-      pbAI=await getPitchAI(pb,self,comps,all,a,ins); setStatus('✓ Đã soạn định hướng trình bày bằng Claude.'); }
-    catch(e){ pbAI=null; setStatus('⚠️ Không gọi được Claude cho định hướng ('+(e.message||e)+') — dùng rule-based.'); }
+      pbAI=await getPitchAI(pb,self,comps,all,a,ins); setStatus('Đã soạn định hướng trình bày bằng Claude.'); }
+    catch(e){ pbAI=null; setStatus('Cảnh báo: Không gọi được Claude cho định hướng ('+(e.message||e)+') — dùng rule-based.'); }
   }
   renderReport(ai,pb,pbAI);
-  $('#genBtn').textContent='⚡ Tạo báo cáo';
+  $('#genBtn').textContent='Tạo báo cáo';
   $('#dlBtn').style.display='inline-block';
   const sb=$('#savebar');if(sb)sb.style.display=USER?'inline-flex':'none';
   $('#report').scrollIntoView({behavior:'smooth'});
 }
 
-/* ===== Cách B — gọi THẲNG Anthropic từ trình duyệt (key của user, không qua server) ===== */
+/* ===== Gọi Anthropic qua serverless proxy ===== */
 const TONE_LABEL={
   '-2':'CHÊ MẠNH — chỉ ra yếu kém thẳng thắn, giọng cảnh báo, nhấn rủi ro tụt hạng',
   '-1':'CHÊ — nêu nhiều điểm cần cải thiện, giọng nghiêm túc nhưng xây dựng',
@@ -838,28 +834,16 @@ function parseAIJson(txt){
   return JSON.parse(s);
 }
 async function getAINarrative(){
-  const key=((($('#apiKey')||{}).value)||'').trim();
-  if(!key) throw new Error('Chưa nhập API key');
-  const model=($('#modelSel')&&$('#modelSel').value)||'claude-haiku-4-5';
-  const note=((($('#aiNote')||{}).value)||'').trim();
-  const prompt=buildAIPrompt(STATE.self,STATE.comps,$('#tone').value,note);
-  const res=await fetch('https://api.anthropic.com/v1/messages',{
-    method:'POST',
-    headers:{
-      'content-type':'application/json',
-      'x-api-key':key,
-      'anthropic-version':'2023-06-01',
-      'anthropic-dangerous-direct-browser-access':'true'
-    },
-    body:JSON.stringify({model,max_tokens:2000,messages:[{role:'user',content:prompt}]})
-  });
-  const data=await res.json();
-  if(!res.ok) throw new Error((data&&data.error&&data.error.message)||('HTTP '+res.status));
-  const block=(data.content||[]).find(b=>b.type==='text');
-  if(!block) throw new Error('Claude không trả về nội dung');
-  const parsed=parseAIJson(block.text);
-  if(!parsed||!parsed.S) throw new Error('Sai định dạng JSON trả về');
-  return parsed;
+  const payload={self:STATE.self,competitors:STATE.comps,tone:parseInt($('#tone').value)||0,model:($('#modelSel')||{}).value||undefined};
+  setStatus('Đang tạo nhận định bằng AI…');
+  const res=await fetch('/api/analyze',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(data.error||'Không thể tạo nhận định AI');
+  const safe=(value)=>{const t=document.createElement('template');t.innerHTML=String(value||'');t.content.querySelectorAll('*').forEach(el=>{if(el.tagName!=='B')el.replaceWith(document.createTextNode(el.textContent||''));else[...el.attributes].forEach(a=>el.removeAttribute(a.name));});return t.innerHTML;};
+  ['S','W','O','T'].forEach(k=>data[k]=Array.isArray(data[k])?data[k].map(safe):[]);
+  data.lead=safe(data.lead);data.verdict=safe(data.verdict);
+  data.pillars=Array.isArray(data.pillars)?data.pillars.map(p=>({n:safe(p.n),h:safe(p.h),p:safe(p.p)})):[];
+  return data;
 }
 
 function applyColors(){
@@ -1119,7 +1103,7 @@ function blkBacklink(self,comps,all){
   if(blLeader&&blLeader!==self)cmt+=`<b>${blLeader.domain}</b> dẫn đầu độ phủ backlink (${fmt(blLeader.refAll)} ref domains) — authority mạnh, cần theo dõi và rút ngắn khoảng cách bằng digital PR & link báo chí.`;
   else if(blLeader===self)cmt+=`Bạn đang dẫn đầu nhóm về độ phủ backlink — hãy giữ chất lượng và thanh lọc link độc để duy trì lợi thế.`;
   return `<p class="desc" style="margin-bottom:6px;font-weight:600;font-size:13px;color:var(--muted)">Referring Domains</p>`+miniTable(defs1,self,comps,all)
-    +`<p class="desc" style="margin-top:18px;margin-bottom:6px;font-weight:600;font-size:13px;color:var(--muted)">Backlinks &amp; Đa dạng IP <button type="button" class="btn ghost" style="font-size:11px;padding:2px 10px;margin-left:8px" onclick="var w=this.closest('p').nextElementSibling;var v=w.style.display==='none';w.style.display=v?'':'none';this.textContent=v?'▲ Ẩn':'▼ Hiện'"">▲ Ẩn</button></p>`+miniTable(defs2,self,comps,all)
+    +`<p class="desc" style="margin-top:18px;margin-bottom:6px;font-weight:600;font-size:13px;color:var(--muted)">Backlinks &amp; Đa dạng IP <button type="button" class="btn ghost" style="font-size:11px;padding:2px 10px;margin-left:8px" onclick="var w=this.closest('p').nextElementSibling;var v=w.style.display==='none';w.style.display=v?'':'none';this.textContent=v?'Ẩn':'Hiện'">Ẩn</button></p>`+miniTable(defs2,self,comps,all)
     +takeaway(cmt);
 }
 function blkChannel(self,comps,all){
@@ -1262,36 +1246,11 @@ function execSummary(self,comps,all,a,tone){
 /* ===================================================================
    PITCH / PRESENTER BRIEF MODULE
 =================================================================== */
-const PB_ROLES=[
- {k:'ceo',label:'CEO / Ban lãnh đạo',cares:'tăng trưởng doanh thu, ROI, vị thế thị trường, rủi ro tụt hậu',emphasize:'quy mọi thứ ra tác động kinh doanh &amp; lợi thế cạnh tranh dài hạn',avoid:'sa đà thuật ngữ kỹ thuật (backlink, anchor, schema…)',
-   qs:[['SEO này bao lâu có kết quả &amp; tốn bao nhiêu?','Đưa mốc 3–6–9 tháng gắn với quy mô cơ hội traffic; tránh cam kết thứ hạng tuyệt đối.'],['Vì sao không dồn tiền chạy Ads cho nhanh?','So sánh chi phí/lượt organic vs paid dài hạn + rủi ro phụ thuộc paid nêu trong báo cáo.']]},
- {k:'cmo',label:'Trưởng phòng Marketing',cares:'hiệu quả kênh, phân bổ ngân sách, KPI, benchmark đối thủ',emphasize:'quick wins ngắn hạn + KPI đo được',avoid:'ném quá nhiều số kỹ thuật rời rạc — hãy nhóm theo mục tiêu',
-   qs:[['Ưu tiên làm gì trước với ngân sách hiện có?','Chỉ vào mục Quick Wins &amp; nhóm gap điểm cao nhất.'],['KPI đo thế nào?','Gắn với traffic, thứ hạng nhóm từ khóa, SOV theo quý.']]},
- {k:'mkt',label:'Nhân viên Marketing',cares:'việc cụ thể cần làm, chiến dịch, nội dung',emphasize:'hành động cụ thể &amp; khả thi ngay',avoid:'nói quá cao siêu chiến lược mà thiếu việc làm được',
-   qs:[['Bắt đầu từ đâu?','Danh sách từ khóa/nội dung ưu tiên trong Quick Wins.']]},
- {k:'comms',label:'Nhân viên Truyền thông / PR',cares:'độ phủ thương hiệu, nhận diện, hình ảnh',emphasize:'liên kết SEO với độ phủ &amp; uy tín thương hiệu',avoid:'thuật ngữ đo traffic thuần kỹ thuật',
-   qs:[['SEO liên quan gì tới truyền thông?','Backlink báo chí = vừa PR vừa tăng authority; SOV = độ hiện diện thương hiệu trên tìm kiếm.']]},
- {k:'sales',label:'Giám đốc / Trưởng phòng Sales',cares:'lead chất lượng, từ khóa chuyển đổi, doanh thu',emphasize:'từ khóa mang khách mua hàng &amp; doanh thu tiềm năng',avoid:'chỉ số phù phiếm không gắn chuyển đổi',
-   qs:[['SEO mang về bao nhiêu khách?','Dùng ước tính traffic→giá trị; nhấn nhóm từ khóa thương mại.']]},
- {k:'owner',label:'Chủ doanh nghiệp / SME',cares:'chi phí, hiệu quả đồng tiền, tăng trưởng thực',emphasize:'ngân sách hợp lý &amp; kết quả nhìn thấy được',avoid:'lý thuyết dài dòng',
-   qs:[['Tiền bỏ ra có đáng không?','Gắn cơ hội traffic với doanh thu ước tính &amp; chi phí gói dịch vụ.']]},
- {k:'seo',label:'Nhân viên / Trưởng nhóm SEO',cares:'phương pháp, độ chính xác số liệu, chiến thuật',emphasize:'chi tiết kỹ thuật &amp; phương pháp luận',avoid:'nói quá vỡ lòng khiến họ thấy bị xem thường',
-   qs:[['Số liệu lấy từ đâu, độ tin cậy?','Nguồn Ahrefs Batch Analysis; nêu rõ chỉ số &amp; thời điểm.'],['Chiến thuật link cụ thể?','Digital PR, guest post DR cao, disavow link spam.']]},
-];
-const PB_INDUSTRY=[
- {k:'ecom',label:'Thương mại điện tử',note:'Ngành TMĐT cạnh tranh từ khóa sản phẩm khốc liệt &amp; nhạy mùa vụ — ưu tiên từ khóa thương mại, trang danh mục và tốc độ tải.'},
- {k:'fnb',label:'F&amp;B / Nhà hàng',note:'F&amp;B phụ thuộc mạnh local SEO &amp; tìm kiếm theo địa điểm — nhấn Google Maps, đánh giá và từ khóa địa phương.'},
- {k:'realestate',label:'Bất động sản',note:'BĐS có chu kỳ mua dài &amp; từ khóa giá trị cao — nội dung dự án và độ tin cậy (E-E-A-T) là chìa khóa.'},
- {k:'edu',label:'Giáo dục',note:'Giáo dục nhạy mùa tuyển sinh — nội dung tư vấn &amp; uy tín thương hiệu dẫn dắt chuyển đổi.'},
- {k:'health',label:'Y tế / Sức khỏe',note:'Y tế thuộc nhóm YMYL — Google siết chặt E-E-A-T; uy tín tác giả &amp; backlink chất lượng cực kỳ quan trọng.'},
- {k:'beauty',label:'Làm đẹp / Mỹ phẩm',note:'Làm đẹp cạnh tranh review &amp; KOL — kết hợp SEO nội dung với social và từ khóa sản phẩm.'},
- {k:'finance',label:'Tài chính / Ngân hàng',note:'Tài chính là YMYL — độ tin cậy &amp; tuân thủ nội dung quyết định thứ hạng; backlink authority là rào cản lớn.'},
- {k:'tech',label:'Công nghệ / SaaS',note:'Tech/SaaS chuộng nội dung chuyên sâu &amp; từ khóa dài — SEO nuôi phễu dùng thử/đăng ký.'},
- {k:'travel',label:'Du lịch',note:'Du lịch nhạy mùa cao điểm — nội dung điểm đến &amp; từ khóa theo mùa dẫn traffic lớn.'},
- {k:'mfg',label:'Sản xuất / B2B',note:'B2B chu kỳ dài, tệp hẹp — SEO nhắm từ khóa chuyên ngành &amp; nội dung kỹ thuật nuôi lead.'},
- {k:'auto',label:'Ô tô / Xe máy',note:'Ngành xe kết hợp nghiên cứu online + đại lý — nội dung so sánh &amp; local SEO hỗ trợ chuyển đổi.'},
-];
-const PB_LEVELS=[['expert','Hiểu SEO'],['novice','Không chuyên sâu'],['unknown','Không xác định']];
+const PB_ROLES=PitchRules.ROLES;
+const PB_INDUSTRY=PitchRules.INDUSTRIES;
+const PB_COMPANY_TYPES=PitchRules.COMPANY_TYPES;
+const PB_DMU=PitchRules.DMU;
+const PB_LEVELS=PitchRules.LEVELS;
 const PB_GOALS=[['pitch','Pitch chinh phục khách mới'],['review','Review định kỳ (khách hiện tại)'],['budget','Xin thêm ngân sách / mở rộng gói'],['invest','Thuyết phục đầu tư vào SEO'],['internal','Báo cáo nội bộ']];
 const PB_DUR=[['5','~5 phút (elevator)'],['15','~15 phút'],['30','~30 phút'],['45','45–60 phút (deep-dive)']];
 const PB_GAPLABEL={authority:'sức mạnh Domain Rating',refdom:'số lượng referring domains',linkqual:'chất lượng hồ sơ backlink',traffic:'organic traffic / share of voice',content:'độ phủ từ khóa &amp; nội dung',top3:'tỉ lệ từ khóa lên Top 3'};
@@ -1304,18 +1263,19 @@ function initPbUI(){
     <label class="audchk"><input type="checkbox" data-aud="${r.k}" onchange="onAudChange(this)"> ${r.label}</label>
     <select data-audlvl="${r.k}" disabled title="Mức hiểu SEO">${audOtherLvl}</select></div>`).join('');
   if($('#audOtherLvl'))$('#audOtherLvl').innerHTML=audOtherLvl;
-  if($('#pbIndustry'))$('#pbIndustry').innerHTML='<option value="">— Chọn ngành —</option>'+PB_INDUSTRY.map(x=>`<option value="${x.k}">${x.label}</option>`).join('')+'<option value="other">Khác…</option>';
+  if($('#pbIndustry'))$('#pbIndustry').innerHTML='<option value="">— Chọn ngành —</option>'+PB_INDUSTRY.map(x=>`<option value="${x.k}">${x.label}</option>`).join('')+'<option value="other">Other — phân tích qua API</option>';
+  if($('#pbCompanyType'))$('#pbCompanyType').innerHTML='<option value="">— Chọn loại hình —</option>'+PB_COMPANY_TYPES.map(x=>`<option value="${x.k}">${x.label} — ${x.detail}</option>`).join('');
   if($('#pbGoal'))$('#pbGoal').innerHTML=PB_GOALS.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');
   if($('#pbDur'))$('#pbDur').innerHTML=PB_DUR.map(d=>`<option value="${d[0]}"${d[0]==='15'?' selected':''}>${d[1]}</option>`).join('');
 }
 function onPbToggle(){const on=$('#pbEnable')&&$('#pbEnable').checked;if($('#pbOpts'))$('#pbOpts').style.display=on?'block':'none';syncClaudeBox();}
 function onAudChange(cb){const s=document.querySelector(`[data-audlvl="${cb.dataset.aud}"]`);if(s)s.disabled=!cb.checked;}
 function syncAudOther(){const on=$('#audOtherOn')&&$('#audOtherOn').checked;if($('#audOtherTxt'))$('#audOtherTxt').disabled=!on;if($('#audOtherLvl'))$('#audOtherLvl').disabled=!on;}
-function syncIndustryOther(){const v=$('#pbIndustry')&&$('#pbIndustry').value;if($('#pbIndustryOther'))$('#pbIndustryOther').style.display=(v==='other')?'block':'none';}
+function syncIndustryOther(){const other=$('#pbIndustry')&&$('#pbIndustry').value==='other';if($('#pbIndustryOther'))$('#pbIndustryOther').style.display=other?'block':'none';if($('#industryApiHint'))$('#industryApiHint').style.display=other?'block':'none';}
 function onPbEngine(){
   const claude=((document.querySelector('input[name=pbengine]:checked')||{}).value)==='claude';
   const h=$('#pbEngineHint');
-  if(h)h.textContent=claude?'⚠️ Cần nhập API key ở phần "Phương pháp viết" phía trên. Nếu để trống hoặc lỗi, hệ thống tự dùng Rule-based.':'Chạy hoàn toàn bằng công thức dựng sẵn — không cần key.';
+  if(h)h.textContent=claude?'Cảnh báo: Cần nhập API key ở phần "Phương pháp viết" phía trên. Nếu để trống hoặc lỗi, hệ thống tự dùng Rule-based.':'Chạy hoàn toàn bằng công thức dựng sẵn — không cần key.';
   syncClaudeBox();
 }
 initPbUI();
@@ -1326,13 +1286,27 @@ function collectPitch(){
   PB_ROLES.forEach(r=>{const cb=document.querySelector(`[data-aud="${r.k}"]`);if(cb&&cb.checked){const lvl=((document.querySelector(`[data-audlvl="${r.k}"]`)||{}).value)||'unknown';aud.push(Object.assign({},r,{level:lvl}));}});
   if($('#audOtherOn')&&$('#audOtherOn').checked){const t=(($('#audOtherTxt')||{}).value||'').trim();if(t)aud.push({k:'other',label:t,cares:'—',emphasize:'trình bày rõ ràng, đúng mối quan tâm của họ',avoid:'',qs:[],level:(($('#audOtherLvl')||{}).value||'unknown')});}
   let industry=null;const iv=($('#pbIndustry')||{}).value||'';
-  if(iv==='other'){const t=(($('#pbIndustryOther')||{}).value||'').trim();if(t)industry={k:'other',label:t,note:''};}
+  if(iv==='other'){const t=(($('#pbIndustryOther')||{}).value||'').trim();industry={k:'other',label:t,note:'',apiRequired:true};}
   else if(iv)industry=PB_INDUSTRY.find(x=>x.k===iv)||null;
-  return {enabled:true,aud,industry,
+  const cv=($('#pbCompanyType')||{}).value||'';const companyType=PB_COMPANY_TYPES.find(x=>x.k===cv)||null;
+  return {enabled:true,aud,industry,companyType,
     goal:($('#pbGoal')||{}).value||'internal',
     dur:($('#pbDur')||{}).value||'15',
     cta:(($('#pbCta')||{}).value||'').trim(),
     engine:((document.querySelector('input[name=pbengine]:checked')||{}).value)||'rule'};
+}
+
+async function resolveCustomIndustry(ctx){
+  if(!ctx.enabled||!ctx.industry||!ctx.industry.apiRequired)return true;
+  if(!ctx.industry.label){showErr('Hãy nhập tên ngành Other.');return false;}
+  setStatus('Đang phân tích ngành Other qua API…');
+  try{
+    const res=await fetch('/api/industry',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({industry:ctx.industry.label})});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(data.error||'Không thể kết nối API ngành Other');
+    ctx.industry.note=String(data.note||'');ctx.industry.risks=Array.isArray(data.risks)?data.risks:[];ctx.industry.angles=Array.isArray(data.angles)?data.angles:[];
+    return true;
+  }catch(e){showErr('Ngành Other bắt buộc kết nối API: '+(e.message||e));setStatus('');return false;}
 }
 
 function pbInsights(self,comps,all,a){
@@ -1346,9 +1320,10 @@ function pbInsights(self,comps,all,a){
   return {sov,leader,isLeader,topGap,wins};
 }
 function pbMessage(ctx,ins,self){
+  const prefix=ctx.companyType?`${ctx.companyType.label}: `:'';
   if(ins.isLeader) return `<b>${self.domain}</b> đang dẫn đầu nhóm về hiển thị tự nhiên (SOV ${ins.sov.toFixed(1)}%) — câu chuyện hôm nay là <b>giữ và mở rộng ngôi đầu</b> trước khi đối thủ thu hẹp khoảng cách.`;
-  if(ins.topGap) return `<b>${self.domain}</b> đang có khoảng cách rõ ở <b>${ins.topGap}</b>, nhưng đó chính là cơ hội tăng trưởng lớn nhất — và hôm nay ta sẽ chỉ ra đường đi cụ thể để lấp nó.`;
-  return `<b>${self.domain}</b> có nền tảng tốt và còn nhiều dư địa bứt phá so với đối thủ — trọng tâm buổi này là biến dư địa đó thành kế hoạch hành động rõ ràng.`;
+  if(ins.topGap) return `<b>${prefix}${self.domain}</b> đang có khoảng cách rõ ở <b>${ins.topGap}</b>, nhưng đó chính là cơ hội tăng trưởng lớn nhất — buổi trình bày cần chỉ ra đường đi có thứ tự ưu tiên để lấp khoảng cách này.`;
+  return `<b>${prefix}${self.domain}</b> có nền tảng và còn dư địa tăng trưởng so với đối thủ — trọng tâm là biến dữ liệu thành kế hoạch hành động phù hợp với năng lực và thời gian ra quyết định.`;
 }
 function pbFlow(ctx){
   const d=parseInt(ctx.dur||'15')||15;
@@ -1364,130 +1339,88 @@ function customizeProposal(ctx,ex,self,ins){
   else if(roles.includes('cmo'))framer='Xét trên hiệu quả kênh và phân bổ nguồn lực marketing, ';
   else if(roles.includes('comms'))framer='Xét trên độ phủ và nhận diện thương hiệu trên tìm kiếm, ';
   if(framer&&ex.lead)ex.lead=framer+ex.lead;
+  if(ctx.companyType&&ctx.companyType.frame)ex.lead=(ex.lead||'')+` ${ctx.companyType.frame}`;
   if(ctx.industry&&ctx.industry.note)ex.lead=(ex.lead||'')+` ${ctx.industry.note}`;
   return ex;
 }
 
-async function getPitchAI(ctx,self,comps,all,a,ins){
-  const key=((($('#apiKey')||{}).value)||'').trim();
-  if(!key)throw new Error('Chưa nhập API key');
-  const model=($('#modelSel')&&$('#modelSel').value)||'claude-haiku-4-5';
-  const audStr=ctx.aud.map(x=>`${x.label} (${(PB_LEVELS.find(l=>l[0]===x.level)||[])[1]||x.level})`).join(', ')||'—';
-  const goalLabel=(PB_GOALS.find(g=>g[0]===ctx.goal)||[])[1]||ctx.goal;
-  const dataStr=`${self.domain}: DR ${self.dr??'—'}, organic traffic ${fmt(self.traffic)}/tháng, SOV ${ins.sov.toFixed(1)}%, referring domains ${fmt(self.refAll)}, từ khóa Top3 ${self.top3Share!=null?self.top3Share.toFixed(0)+'%':'—'}. Đối thủ dẫn đầu traffic: ${ins.leader?ins.leader.domain+' ('+fmt(ins.leader.traffic)+'/tháng)':'—'}. Khoảng cách lớn nhất: ${ins.topGap||'—'}.`;
-  const prompt=`Bạn là chuyên gia tư vấn SEO đang soạn TỜ HƯỚNG DẪN NỘI BỘ cho người sẽ đứng thuyết trình báo cáo SEO cho khách. Viết bằng tiếng Việt.
-NGƯỜI NGHE: ${audStr}
-NGÀNH: ${ctx.industry?ctx.industry.label:'—'}
-MỤC TIÊU BUỔI: ${goalLabel}
-CTA MONG MUỐN: ${ctx.cta||'—'}
-DỮ LIỆU SEO (không được bịa ngoài đây): ${dataStr}
-CHỈ trả về DUY NHẤT một JSON hợp lệ (không markdown, không code fence):
-{"message":"1-2 câu thông điệp chủ đạo","stakeholders":[{"role":"tên vai","note":"nên nhấn gì / tránh gì với người này (1-2 câu)"}],"qa":[{"q":"câu hỏi họ có thể hỏi","a":"gợi ý trả lời"}],"closing":"1-2 câu chốt hạ gắn với CTA"}
-- stakeholders: đúng theo danh sách người nghe ở trên, không thêm bớt.
-- qa: 3–5 câu, sát với vai &amp; mục tiêu.
-- Có thể dùng <b></b>. Không xuống dòng thừa.`;
-  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:1500,messages:[{role:'user',content:prompt}]})});
-  const data=await res.json();
-  if(!res.ok)throw new Error((data&&data.error&&data.error.message)||('HTTP '+res.status));
-  const block=(data.content||[]).find(b=>b.type==='text');
-  if(!block)throw new Error('Claude không trả nội dung');
-  const parsed=parseAIJson(block.text);
-  if(!parsed||!parsed.message)throw new Error('Sai định dạng JSON');
-  return parsed;
-}
+async function getPitchAI(){ return null; }
 
 function buildPresenterBrief(ctx,self,comps,all,a,ai){
   const ins=pbInsights(self,comps,all,a);
   const P='var(--primary)';
-  const card=(icon,title,body)=>`<div style="border:1px solid var(--line,#e3e6ef);border-radius:12px;padding:16px 18px;margin-top:14px;background:#fff">
-    <h4 style="margin:0 0 10px;font-size:15px;color:${P}">${icon} ${title}</h4>${body}</div>`;
+  const card=(title,body)=>`<section style="border:1px solid var(--line,#e3e6ef);border-radius:12px;padding:16px 18px;margin-top:14px;background:#fff">
+    <h4 style="margin:0 0 10px;font-size:15px;color:${P}">${title}</h4>${body}</section>`;
   const goalLabel=(PB_GOALS.find(g=>g[0]===ctx.goal)||[])[1]||ctx.goal;
   const durLabel=(PB_DUR.find(d=>d[0]===ctx.dur)||[])[1]||ctx.dur;
+  const type=ctx.companyType;
 
-  // 1. context bar
   const audChips=ctx.aud.map(x=>`<span style="display:inline-block;background:rgba(0,74,237,.08);border:1px solid rgba(0,74,237,.2);border-radius:20px;padding:3px 11px;margin:3px 4px 3px 0;font-size:12px">${x.label} · <i style="opacity:.75">${(PB_LEVELS.find(l=>l[0]===x.level)||[])[1]||x.level}</i></span>`).join('')||'<i style="color:var(--muted)">chưa chọn</i>';
   const ctxBar=`<div style="font-size:13px;line-height:1.7">
     <div style="margin-bottom:6px">${audChips}</div>
-    <b>Ngành:</b> ${ctx.industry?ctx.industry.label:'—'} &nbsp;·&nbsp; <b>Mục tiêu:</b> ${goalLabel} &nbsp;·&nbsp; <b>Thời lượng:</b> ${durLabel}${ctx.cta?` &nbsp;·&nbsp; <b>CTA:</b> ${ctx.cta}`:''}</div>`;
+    <b>Loại hình:</b> ${type?type.label:'—'} &nbsp;·&nbsp; <b>Ngành:</b> ${ctx.industry?ctx.industry.label:'—'}<br>
+    <b>Mục tiêu:</b> ${goalLabel} &nbsp;·&nbsp; <b>Thời lượng:</b> ${durLabel}${ctx.cta?` &nbsp;·&nbsp; <b>CTA:</b> ${ctx.cta}`:''}
+    ${type?`<div style="margin-top:8px;padding:9px 11px;background:#f4f7ff;border-radius:8px"><b>Khung trình bày:</b> ${type.frame}<br><b>Tránh:</b> ${type.avoid}<br><b>Chân trời quyết định:</b> ${type.horizon}</div>`:''}
+    ${ctx.industry&&ctx.industry.note?`<div style="margin-top:8px"><b>Ngữ cảnh ngành:</b> ${ctx.industry.note}</div>`:''}
+  </div>`;
 
-  // 2. main message
   const msg=(ai&&ai.message)?ai.message:pbMessage(ctx,ins,self);
   const msgCard=`<div style="font-size:16px;font-weight:600;line-height:1.6">${msg}</div>`;
 
-  // 3. stakeholder map
-  let stk;
-  if(ai&&Array.isArray(ai.stakeholders)&&ai.stakeholders.length){
-    stk=ai.stakeholders.map(s=>`<div style="border-left:3px solid ${P};padding:2px 0 2px 12px;margin:12px 0"><b>${s.role}</b><div style="font-size:13px;line-height:1.6;margin-top:3px">${s.note}</div></div>`).join('');
-  }else if(ctx.aud.length){
-    stk=ctx.aud.map(r=>`<div style="border-left:3px solid ${P};padding:2px 0 2px 12px;margin:12px 0">
-      <b>${r.label}</b> <span style="font-size:11px;background:#f0f2f8;border-radius:10px;padding:1px 8px;margin-left:4px">${(PB_LEVELS.find(l=>l[0]===r.level)||[])[1]||r.level}</span>
-      <div style="font-size:13px;line-height:1.6;margin-top:4px">
-        <b>Quan tâm:</b> ${r.cares}<br>
-        <b>Nên nhấn:</b> ${r.emphasize}${r.avoid?`<br><b>Nên tránh:</b> ${r.avoid}`:''}<br>
-        <span style="color:var(--muted)"><b>Trình độ:</b> ${PB_LEVELTIP[r.level]||''}</span>
-      </div></div>`).join('');
-  }else stk='<i style="color:var(--muted)">Chưa chọn người nghe.</i>';
+  const dmu=PitchRules.buildDmuMap(ctx.aud);
+  const dmuRows=dmu.map(role=>`<tr>
+    <td style="padding:9px 10px;border-bottom:1px solid #e7e8ef;font-weight:700;vertical-align:top">${role.label}</td>
+    <td style="padding:9px 10px;border-bottom:1px solid #e7e8ef;vertical-align:top">${role.people.length?role.people.join(', '):'<span style="color:#6b7280">Chưa xác định</span>'}</td>
+    <td style="padding:9px 10px;border-bottom:1px solid #e7e8ef;vertical-align:top"><b>Cần làm rõ:</b> ${role.question}<br>${role.guidance}</td>
+  </tr>`).join('');
+  const dmuCard=`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr><th style="text-align:left;padding:8px 10px">Vai trò DMU</th><th style="text-align:left;padding:8px 10px">Người nghe đã chọn</th><th style="text-align:left;padding:8px 10px">Định hướng</th></tr></thead><tbody>${dmuRows}</tbody></table></div>
+    <div style="font-size:12px;color:var(--muted);margin-top:8px">Các ô “Chưa xác định” là câu hỏi cần khai thác, không phải giả định rằng vai trò đó không tồn tại.</div>`;
 
-  // 4. flow
-  const flow=pbFlow(ctx).map(s=>`<li style="margin:5px 0"><b>≈${s.m}′</b> — ${s.t}</li>`).join('');
+  const stakeholderNotes=ctx.aud.length?ctx.aud.map(r=>`<div style="border-left:3px solid ${P};padding:2px 0 2px 12px;margin:12px 0">
+    <b>${r.label}</b> <span style="font-size:11px;background:#f0f2f8;border-radius:10px;padding:1px 8px;margin-left:4px">${(PB_LEVELS.find(l=>l[0]===r.level)||[])[1]||r.level}</span>
+    <div style="font-size:13px;line-height:1.6;margin-top:4px"><b>Quan tâm:</b> ${r.cares}<br><b>Nên nhấn:</b> ${r.emphasize}<br><b>Nên tránh:</b> ${r.avoid}<br><span style="color:var(--muted)"><b>Trình độ:</b> ${PB_LEVELTIP[r.level]||''}</span></div>
+  </div>`).join(''):'<i style="color:var(--muted)">Chưa chọn người nghe.</i>';
+
+  const flow=pbFlow(ctx).map(s=>`<li style="margin:5px 0"><b>Khoảng ${s.m} phút</b> — ${s.t}</li>`).join('');
   const flowCard=`<ol style="margin:0;padding-left:20px;font-size:13px;line-height:1.6">${flow}</ol>
-    <div style="font-size:12px;color:var(--muted);margin-top:8px">💡 Nếu bị cắt còn ~5′: giữ <b>Thông điệp chủ đạo → 1 con số cơ hội lớn nhất → CTA</b>, bỏ phần đi sâu số liệu.</div>`;
+    <div style="font-size:12px;color:var(--muted);margin-top:8px">Nếu bị cắt còn khoảng 5 phút: giữ thông điệp chủ đạo, một con số cơ hội lớn nhất và CTA; bỏ phần đi sâu số liệu.</div>`;
 
-  // 5. Q&A
-  let qaArr;
-  if(ai&&Array.isArray(ai.qa)&&ai.qa.length)qaArr=ai.qa.map(x=>[x.q,x.a]);
-  else{qaArr=[];ctx.aud.forEach(r=>(r.qs||[]).forEach(q=>{if(qaArr.length<6&&!qaArr.some(x=>x[0]===q[0]))qaArr.push(q);}));}
-  const qaCard=qaArr.length?qaArr.map(q=>`<div style="margin:10px 0;font-size:13px;line-height:1.6"><div style="font-weight:600">❓ ${q[0]}</div><div style="color:#333">↳ ${q[1]}</div></div>`).join(''):'<i style="color:var(--muted)">Chọn người nghe để gợi ý câu hỏi.</i>';
+  const objections=PitchRules.selectObjections(ctx,7);
+  const qaCard=objections.map(item=>`<div style="margin:12px 0;padding-bottom:12px;border-bottom:1px solid #eceef4;font-size:13px;line-height:1.6">
+    <div style="font-weight:700">${item.q}</div><div style="color:#6b7280"><b>Ý định cần kiểm tra:</b> ${item.intent}</div><div><b>Hướng trả lời:</b> ${item.answer}</div>
+  </div>`).join('');
 
-  // 6. closing + CTA
-  const closing=(ai&&ai.closing)?ai.closing:(ctx.cta
-    ? `Kết lại bằng bức tranh cơ hội rõ ràng, rồi chốt thẳng: đề nghị <b>${ctx.cta}</b>. Nếu họ do dự, đề xuất một bước nhỏ cam kết thấp (vd: duyệt giai đoạn thử 1–2 tháng) thay vì ép quyết định lớn ngay.`
-    : `Kết lại bằng bức tranh cơ hội rõ ràng và một lời kêu gọi hành động cụ thể cho bước tiếp theo.`);
+  const negotiation=PitchRules.negotiationGroups(ctx);
+  const negotiationCard=negotiation.length?card('Kỷ luật khi phòng mua ép giá',`<div style="font-size:13px;line-height:1.6">Nhận diện chiến thuật để giữ bình tĩnh; không mặc định mọi yêu cầu giảm giá đều là “chiêu trò”. Hãy kiểm tra dữ kiện và thẩm quyền trước.</div>${negotiation.map(group=>`<div style="margin-top:12px;padding:11px 13px;background:#f8f9fc;border-radius:9px;font-size:13px;line-height:1.6"><b>${group.label}</b><br><span style="color:#6b7280">Dấu hiệu: ${group.signals.join('; ')}.</span><br><b>Phản ứng:</b> ${group.response}</div>`).join('')}
+    <div style="margin-top:12px;padding:12px 14px;border-left:4px solid ${P};background:#eef4ff;font-size:13px;line-height:1.6"><b>Nguyên tắc cho - nhận:</b> không nhượng bộ miễn phí. Mọi giảm giá, thêm phạm vi hoặc kéo dài công nợ phải đổi lấy một điều kiện có giá trị và được ghi nhận bằng văn bản.</div>`):'';
 
-  // 7. glossary (only if any novice/unknown)
-  let glossaryCard='';
+  const weak=(a.W||[]).slice(0,2);
+  const sensitive=weak.length?card('Điểm nhạy cảm — nói theo khung hiện trạng và cơ hội',`<ul style="font-size:13px;line-height:1.6;margin:0;padding-left:18px">${weak.map(w=>`<li>${w}</li>`).join('')}</ul><div style="font-size:12px;color:var(--muted);margin-top:8px">Sau mỗi điểm yếu, nêu ngay hành động khắc phục; không dùng dữ liệu để làm người nghe mất mặt.</div>`):'';
+
+  let glossary='';
   if(ctx.aud.some(r=>r.level==='novice'||r.level==='unknown')){
     const rows=PB_GLOSSARY.map(g=>`<tr><td style="padding:5px 10px;font-weight:600;white-space:nowrap;border-bottom:1px solid #eee">${g[0]}</td><td style="padding:5px 10px;border-bottom:1px solid #eee">${g[1]}</td></tr>`).join('');
-    glossaryCard=card('🔤','Phiên dịch thuật ngữ (cho người không chuyên)',`<table style="border-collapse:collapse;width:100%;font-size:13px">${rows}</table>`);
+    glossary=card('Phiên dịch thuật ngữ cho người không chuyên',`<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:13px">${rows}</table></div>`);
   }
 
-  // 8. sensitive points
-  let sensCard='';
-  const weak=(a.W||[]).slice(0,2);
-  if(weak.length){
-    sensCard=card('⚠️','Điểm nhạy cảm — nói sao cho khéo',
-      `<div style="font-size:13px;line-height:1.6">Các điểm yếu dưới đây là sự thật cần nêu, nhưng hãy đóng khung theo hướng <b>"hiện trạng → cơ hội"</b>, tránh làm khách mất mặt:</div>
-       <ul style="font-size:13px;line-height:1.6;margin:8px 0 0;padding-left:18px">${weak.map(w=>`<li>${w}</li>`).join('')}</ul>
-       <div style="font-size:12px;color:var(--muted);margin-top:8px">💡 Mẹo: gắn mỗi điểm yếu với một hành động khắc phục cụ thể ngay khi vừa nêu.</div>`);
+  let industryApi='';
+  if(ctx.industry&&ctx.industry.apiRequired){
+    industryApi=card('Góc trình bày riêng cho ngành Other',`<div style="font-size:13px;line-height:1.6"><b>Nên khai thác:</b><ul>${(ctx.industry.angles||[]).map(x=>`<li>${x}</li>`).join('')}</ul><b>Rủi ro cần tránh:</b><ul>${(ctx.industry.risks||[]).map(x=>`<li>${x}</li>`).join('')}</ul></div>`);
   }
 
-  // 9. objection handling (pitch/budget/invest)
-  let objCard='';
-  if(['pitch','budget','invest'].includes(ctx.goal)){
-    const objs=[
-      ['"Bên tôi đang chạy Ads rồi, cần gì SEO?"','Ads dừng là mất traffic; SEO xây tài sản dài hạn, chi phí/lượt giảm dần. Chỉ dữ liệu organic vs paid trong báo cáo.'],
-      ['"SEO lâu ra kết quả quá."','Có Quick Wins 0–3 tháng (nhóm từ khóa hạng 4–10 lên Top 3) song song với chiến lược dài hạn.'],
-      ['"Chi phí cao so với ngân sách."','Đề xuất lộ trình theo giai đoạn, bắt đầu từ hạng mục ROI cao nhất; quy cơ hội traffic ra giá trị để so với chi phí.']
-    ];
-    objCard=card('🛡️','Xử lý phản đối thường gặp',objs.map(o=>`<div style="margin:9px 0;font-size:13px;line-height:1.6"><div style="font-weight:600">${o[0]}</div><div style="color:#333">↳ ${o[1]}</div></div>`).join(''));
-  }
+  const closing=ctx.cta?`Kết lại bằng cơ hội và đề nghị rõ: <b>${ctx.cta}</b>. Nếu người nghe chưa sẵn sàng, chốt bước tiếp theo có người phụ trách và thời hạn; không tự hạ giá để đổi lấy một lời hứa mơ hồ.`:'Kết lại bằng một quyết định hoặc bước tiếp theo cụ thể, có người phụ trách và thời hạn.';
 
   return `<div id="pbriefWrap" style="margin-top:34px;border:2px solid ${P};border-radius:16px;overflow:hidden;background:#f7f9ff">
-    <div style="background:${P};color:#fff;padding:14px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <span style="font-size:19px">🎤</span>
-      <div><div style="font-size:17px;font-weight:700">Định hướng cho người thuyết trình</div>
-      <div style="font-size:12px;opacity:.9">🔒 TÀI LIỆU NỘI BỘ — KHÔNG gửi cho khách. Đây là tờ nhắc riêng cho người pitch.</div></div>
-    </div>
+    <div style="background:${P};color:#fff;padding:14px 20px"><div style="font-size:17px;font-weight:700">Định hướng cho người thuyết trình</div><div style="font-size:12px;opacity:.9">TÀI LIỆU NỘI BỘ — KHÔNG GỬI CHO KHÁCH. Đây là tờ nhắc riêng cho người pitch.</div></div>
     <div style="padding:8px 20px 22px">
-      ${card('📌','Bối cảnh buổi trình bày',ctxBar)}
-      ${card('🎯','Thông điệp chủ đạo (nếu chỉ nhớ 1 điều)',msgCard)}
-      ${card('🗺️','Bản đồ người nghe',stk)}
-      ${card('⏱️','Kịch bản &amp; phân bổ thời gian',flowCard)}
-      ${card('💬','Câu hỏi khó &amp; gợi ý trả lời',qaCard)}
-      ${glossaryCard}
-      ${sensCard}
-      ${objCard}
-      ${card('✅','Chốt hạ &amp; kêu gọi hành động',`<div style="font-size:13px;line-height:1.7">${closing}</div>`)}
+      ${card('Bối cảnh buổi trình bày',ctxBar)}
+      ${card('Thông điệp chủ đạo',msgCard)}
+      ${card('Bản đồ người nghe theo DMU',dmuCard)}
+      ${card('Cách nói với từng người nghe',stakeholderNotes)}
+      ${card('Kịch bản và phân bổ thời gian',flowCard)}
+      ${card('Câu hỏi khó và hướng trả lời có cơ sở',qaCard)}
+      ${negotiationCard}${industryApi}${glossary}${sensitive}
+      ${card('Chốt hạ và kêu gọi hành động',`<div style="font-size:13px;line-height:1.7">${closing}</div>`)}
     </div>
   </div>`;
 }
@@ -1550,7 +1483,7 @@ function renderReport(ai,pb,pbAI){
   const stat=(label,key,peerKey,money)=>{
     const sv=self[key],peer=a[peerKey];let delta='';
     if(sv!=null&&peer!=null){const up=sv>=peer;const pct=peer?((sv-peer)/Math.abs(peer)*100):0;
-      delta=`<div class="d ${up?'up':'down'}">${up?'▲':'▼'} ${Math.abs(pct).toFixed(0)}% vs TB đối thủ</div>`;}
+      delta=`<div class="d ${up?'up':'down'}">${up?'Tăng':'Giảm'} ${Math.abs(pct).toFixed(0)}% vs TB đối thủ</div>`;}
     return `<div class="stat"><div class="k">${label}</div><div class="v">${money?fmtMoney(sv):fmt(sv)}</div>${delta}</div>`;
   };
 
@@ -1600,7 +1533,7 @@ function renderReport(ai,pb,pbAI){
   /* ---- build section blocks ---- */
   const secWrap=(key,title,desc,inner,extra='')=>`
     <section class="section rsection ${extra}" data-sec="${key}">
-      <div class="sec-ctrl no-print"><button type="button" class="eye" onclick="toggleSec(this)">👁️ Ẩn khỏi PDF</button></div>
+      <div class="sec-ctrl no-print"><button type="button" class="eye" onclick="toggleSec(this)">Ẩn khỏi PDF</button></div>
       <h3><span class="dot"></span>${title}</h3>
       ${desc?`<p class="desc">${desc}</p>`:''}
       ${inner}
@@ -1645,21 +1578,21 @@ function renderReport(ai,pb,pbAI){
 
   const briefHTML=pb.enabled?buildPresenterBrief(pb,self,comps,all,a,pbAI):'';
   const dlButtons=pb.enabled
-    ? `<button onclick="downloadHTML('proposal')">📥 Proposal (gửi khách)</button>
-       <button onclick="downloadHTML('brief')">📄 Định hướng (nội bộ)</button>
-       <button onclick="downloadHTML('both')">📦 Cả 2 (nội bộ)</button>`
-    : `<button onclick="downloadHTML('both')">📥 Tải HTML</button>`;
+    ? `<button onclick="downloadHTML('proposal')">Proposal (gửi khách)</button>
+       <button onclick="downloadHTML('brief')">Định hướng (nội bộ)</button>
+       <button onclick="downloadHTML('both')">Cả 2 (nội bộ)</button>`
+    : `<button onclick="downloadHTML('both')">Tải HTML</button>`;
 
   $('#report').innerHTML=`
     <div class="toolbar no-print">
-      <button id="editToggle" onclick="toggleEdit(this)">✏️ Bật chỉnh sửa</button>
-      <button onclick="window.print()">🖨️ Xuất PDF</button>
+      <button id="editToggle" onclick="toggleEdit(this)">Bật chỉnh sửa</button>
+      <button onclick="window.print()">Xuất PDF</button>
       ${dlButtons}
       <span class="savebar" id="savebar" style="display:none">
-        <button onclick="saveReport()">💾 Lưu vào tài khoản</button>
+        <button onclick="saveReport()">Lưu vào tài khoản</button>
         <span style="font-size:12px;color:var(--muted);align-self:center">— lưu theo "Tên Project" ở ô phía trên</span>
       </span>
-      <span class="editnote">✓ Đang ở chế độ sửa — click vào chữ để gõ đè. Nút 👁️ ở mỗi mục để ẩn/hiện khi xuất PDF.</span>
+      <span class="editnote">Đang ở chế độ sửa — click vào chữ để gõ đè. Nút ở mỗi mục để ẩn/hiện khi xuất PDF.</span>
     </div>
     <div class="rephead">
       <div class="top">${ourLogo}${clientLogo}</div>
@@ -1678,7 +1611,7 @@ function renderReport(ai,pb,pbAI){
 function toggleSec(btn){
   const s=btn.closest('.rsection');
   const off=s.classList.toggle('sec-off');
-  btn.textContent=off?'➕ Hiện lại':'👁️ Ẩn khỏi PDF';
+  btn.textContent=off?'Hiện lại':'Ẩn khỏi PDF';
 }
 
 /* ---------------- Inline editing ---------------- */
@@ -1691,7 +1624,7 @@ function toggleEdit(btn){
     el.contentEditable=on;
   });
   btn.classList.toggle('on',on);
-  btn.textContent=on?'🔒 Khóa chỉnh sửa':'✏️ Bật chỉnh sửa';
+  btn.textContent=on?'Khóa chỉnh sửa':'Bật chỉnh sửa';
 }
 
 /* ---------------- Download standalone HTML ---------------- */
@@ -1710,7 +1643,8 @@ function downloadHTML(scope){
   const html=`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SEO Report — ${STATE.self.domain}</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-${styleEl}${inlineVars}</head><body><div class="wrap" style="padding-top:28px">${clone.innerHTML}</div></body></html>`;
+${styleEl}${inlineVars}</head><body>
+<a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a><div class="wrap" style="padding-top:28px">${clone.innerHTML}</div></body></html>`;
   const blob=new Blob([html],{type:'text/html'});const url=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=url;a.download=`SEO-Report-${STATE.self.domain}${suffix}-${new Date().toISOString().slice(0,10)}.html`;a.click();
   URL.revokeObjectURL(url);
@@ -1718,11 +1652,20 @@ ${styleEl}${inlineVars}</head><body><div class="wrap" style="padding-top:28px">$
 $('#dlBtn').addEventListener('click',downloadHTML);
 
 /* ---------------- Cleaned report inner (dùng cho lưu) ---------------- */
+function sanitizeReportHTML(html){
+  const t=document.createElement('template');t.innerHTML=String(html||'');
+  t.content.querySelectorAll('script,iframe,object,embed,link,meta,base,form').forEach(el=>el.remove());
+  t.content.querySelectorAll('*').forEach(el=>[...el.attributes].forEach(a=>{
+    const n=a.name.toLowerCase(),v=a.value.trim().toLowerCase();
+    if(n.startsWith('on')||n==='srcdoc'||((n==='href'||n==='src')&&v.startsWith('javascript:')))el.removeAttribute(a.name);
+  }));
+  return t.innerHTML;
+}
 function cleanInner(){
   const clone=$('#report').cloneNode(true);
   clone.querySelectorAll('.toolbar,.sec-ctrl,.rsection.sec-off').forEach(t=>t.remove());
   clone.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
-  return clone.innerHTML;
+  return sanitizeReportHTML(clone.innerHTML);
 }
 
 /* ================= AUTH + DATABASE (Supabase) ================= */
@@ -1784,7 +1727,7 @@ function syncDelBtn(){
   const sel=document.querySelectorAll('.saved-cb:checked');
   const btn=$('#btnDelSel');
   if(btn) btn.classList.toggle('show',sel.length>0);
-  if(btn&&sel.length) btn.textContent=`🗑 Xoá ${sel.length} mục đã chọn`;
+  if(btn&&sel.length) btn.textContent=`Xoá ${sel.length} mục đã chọn`;
   const sa=$('#savedSelectAll');
   const all=document.querySelectorAll('.saved-cb');
   if(sa&&all.length) sa.checked=sel.length===all.length;
@@ -1816,7 +1759,7 @@ async function loadSaved(){
 async function openReport(id){
   const {data,error}=await SB.from('reports').select('html').eq('id',id).single();
   if(error){alert('Lỗi: '+error.message);return;}
-  $('#report').innerHTML=data.html;$('#report').style.display='block';$('#report').scrollIntoView({behavior:'smooth'});
+  $('#report').innerHTML=sanitizeReportHTML(data.html);$('#report').style.display='block';$('#report').scrollIntoView({behavior:'smooth'});
 }
 async function deleteReport(id){
   if(!confirm('Xóa báo cáo này?'))return;
@@ -1825,13 +1768,13 @@ async function deleteReport(id){
   loadSaved();
 }
 /* ================= ADMIN PANEL ================= */
-const ADMIN_EMAIL='lbph.work@gmail.com';
+const isAdmin=(user)=>Boolean(user&&user.app_metadata&&user.app_metadata.role==='admin');
 let ADMIN_TAB='users';
 function setUser(u){
   USER=u;
   const aw=$('#authwrap'),ab=$('#acctbar');
   if(u){aw.classList.remove('show');ab.classList.add('show');$('#acctEmail').textContent=u.email;
-    const ba=$('#btnAdmin');if(ba) ba.style.display=(u.email===ADMIN_EMAIL)?'inline-block':'none';
+    const ba=$('#btnAdmin');if(ba) ba.style.display=isAdmin(u)?'inline-block':'none';
   }else{aw.classList.add('show');ab.classList.remove('show');$('#savedPanel').classList.remove('show');$('#adminPanel').classList.remove('show');
     const ba=$('#btnAdmin');if(ba) ba.style.display='none';}
   const sb=$('#savebar');if(sb)sb.style.display=u?'inline-flex':'none';

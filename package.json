@@ -1,0 +1,11 @@
+{
+  "name": "seongon-seo-report-studio",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node tests/static-check.mjs && node tests/pitch-rules.test.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
