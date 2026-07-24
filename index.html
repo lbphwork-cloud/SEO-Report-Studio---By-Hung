@@ -1768,7 +1768,10 @@ async function deleteReport(id){
   loadSaved();
 }
 /* ================= ADMIN PANEL ================= */
-const isAdmin=(user)=>Boolean(user&&user.app_metadata&&user.app_metadata.role==='admin');
+const LEGACY_ADMIN_EMAIL='lbph.work@gmail.com';
+const isAdmin=(user)=>Boolean(user&&(
+  user.app_metadata?.role==='admin'||user.email?.toLowerCase()===LEGACY_ADMIN_EMAIL
+));
 let ADMIN_TAB='users';
 function setUser(u){
   USER=u;

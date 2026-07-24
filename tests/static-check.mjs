@@ -22,6 +22,8 @@ assert.match(index, /Bản đồ người nghe theo DMU/);
 assert.match(index, /Loại hình doanh nghiệp/);
 assert.match(index, /Ngành Other bắt buộc kết nối API/);
 assert.match(index, /\.config \.pbmod.*color:#fff/);
+assert.match(index, /LEGACY_ADMIN_EMAIL='lbph\.work@gmail\.com'/);
+assert.match(index, /app_metadata\?\.role==='admin'/);
 assert.match(pitchRules, /Cơm áo gạo tiền/);
 assert.match(pitchRules, /Người phê duyệt tài chính/);
 
