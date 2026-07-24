@@ -13,6 +13,11 @@ assert.deepEqual(
   rules.COMPANY_TYPES.map((type) => type.label),
   ['Cơm áo gạo tiền', 'Tăng trưởng', 'Siêu lớn tư nhân', 'Giàu giỏi', 'Nhà nước'],
 );
+for (const type of rules.COMPANY_TYPES) {
+  const months = [...type.horizon.matchAll(/\d+/g)].map((match) => Number(match[0]));
+  assert(months.length >= 1);
+  assert(Math.max(...months) <= 12);
+}
 
 assert.equal(rules.INDUSTRIES.length, 10);
 for (const industry of rules.INDUSTRIES) {
@@ -64,6 +69,26 @@ assert.equal(rules.buildFlow({ goal: 'pitch', dur: '45' }).length, 6);
 
 const customCta = rules.buildStrategy({ aud: [ceo], companyType: growth, industry: software, goal: 'pitch', dur: '15', cta: 'Duyệt workshop kỹ thuật' });
 assert.equal(customCta.ask, 'Duyệt workshop kỹ thuật');
+
+assert.deepEqual(Object.keys(rules.LEVEL_PLAYBOOKS), ['expert', 'novice', 'unknown']);
+const audienceLevelPlans = [];
+for (const role of rules.ROLES) {
+  for (const level of Object.keys(rules.LEVEL_PLAYBOOKS)) {
+    const strategy = rules.buildStrategy({ aud: [{ ...role, level }], companyType: growth, industry: software, goal: 'pitch', dur: '15', cta: '' });
+    const plan = strategy.audiencePlans[0];
+    audienceLevelPlans.push(`${role.k}|${level}|${plan.opening}|${plan.depth}|${plan.check}`);
+    assert(strategy.audienceSummary.includes(rules.LEVEL_PLAYBOOKS[level].label));
+    assert.equal(plan.level, level);
+    assert(plan.opening && plan.depth && plan.proof && plan.avoid && plan.check && plan.decision);
+  }
+}
+assert.equal(audienceLevelPlans.length, 24);
+assert.equal(new Set(audienceLevelPlans).size, 24);
+const expertSeo = rules.buildStrategy({ aud: [{ ...seo, level: 'expert' }], companyType: master, industry: software, goal: 'review', dur: '30', cta: '' }).audiencePlans[0];
+const noviceSeo = rules.buildStrategy({ aud: [{ ...seo, level: 'novice' }], companyType: master, industry: software, goal: 'review', dur: '30', cta: '' }).audiencePlans[0];
+assert.notEqual(expertSeo.opening, noviceSeo.opening);
+assert.notEqual(expertSeo.depth, noviceSeo.depth);
+assert.notEqual(expertSeo.check, noviceSeo.check);
 
 const matrix = [];
 for (const goal of Object.keys(rules.GOAL_RULES)) {
