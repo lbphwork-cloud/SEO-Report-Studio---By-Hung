@@ -1360,8 +1360,7 @@ function buildPresenterBrief(ctx,self,comps,all,a,ai){
     <div style="margin-bottom:6px">${audChips}</div>
     <b>Loại hình:</b> ${type?type.label:'—'} &nbsp;·&nbsp; <b>Ngành:</b> ${ctx.industry?ctx.industry.label:'—'}<br>
     <b>Mục tiêu:</b> ${goalLabel} &nbsp;·&nbsp; <b>Thời lượng:</b> ${durLabel}${ctx.cta?` &nbsp;·&nbsp; <b>CTA:</b> ${ctx.cta}`:''}
-    ${type?`<div style="margin-top:8px;padding:9px 11px;background:#f4f7ff;border-radius:8px"><b>Khung trình bày:</b> ${type.frame}<br><b>Tránh:</b> ${type.avoid}<br><b>Chân trời quyết định:</b> ${type.horizon}</div>`:''}
-    ${ctx.industry&&ctx.industry.note?`<div style="margin-top:8px"><b>Ngữ cảnh ngành:</b> ${ctx.industry.note}</div>`:''}
+    ${type?`<div style="margin-top:8px;padding:9px 11px;background:#f4f7ff;border-radius:8px"><b>Khung trình bày:</b> ${type.frame}<br><b>Tránh:</b> ${type.avoid}<br><b>Khoảng thời gian thường cần để ra quyết định:</b> ${type.horizon}</div>`:''}
   </div>`;
 
   const msg=(ai&&ai.message)?ai.message:pbMessage(ctx,ins,self);
@@ -1408,12 +1407,16 @@ function buildPresenterBrief(ctx,self,comps,all,a,ai){
     const bullets=(items)=>`<ul style="margin:5px 0 10px;padding-left:20px">${(items||[]).map(x=>`<li style="margin:4px 0">${x}</li>`).join('')}</ul>`;
     const signals=ctx.industry.apiRequired?[]:(ctx.industry.signals||[]);
     const priorities=ctx.industry.apiRequired?(ctx.industry.angles||[]):(ctx.industry.priorities||[]);
+    const opportunities=ctx.industry.opportunities||[];
+    const evidence=ctx.industry.evidence||[];
     const risks=ctx.industry.risks||[];
     const questions=ctx.industry.questions||[];
     industryInsight=card('Insight ngành cần dùng khi thuyết trình',`<div style="font-size:13px;line-height:1.6">
       ${ctx.industry.note?`<div style="padding:10px 12px;background:#f4f7ff;border-radius:8px;margin-bottom:10px"><b>Bối cảnh:</b> ${ctx.industry.note}</div>`:''}
       ${signals.length?`<b>Tín hiệu hành vi tìm kiếm và ra quyết định</b>${bullets(signals)}`:''}
+      ${opportunities.length?`<b>Cơ hội SEO đáng chú ý trong ngành</b>${bullets(opportunities)}`:''}
       ${priorities.length?`<b>Nên nhấn trong đề xuất</b>${bullets(priorities)}`:''}
+      ${evidence.length?`<b>Bằng chứng và dữ liệu nên chuẩn bị</b>${bullets(evidence)}`:''}
       ${risks.length?`<b>Rủi ro cần lưu ý khi pitch</b>${bullets(risks)}`:''}
       ${questions.length?`<b>Câu hỏi cần khai thác trước khi chốt giải pháp</b>${bullets(questions)}`:''}
       <div style="font-size:12px;color:var(--muted);margin-top:8px">Đây là định hướng theo đặc thù phổ biến của ngành, cần xác minh lại với mô hình kinh doanh, dữ liệu và quy trình thực tế của khách hàng.</div>
@@ -1426,12 +1429,13 @@ function buildPresenterBrief(ctx,self,comps,all,a,ai){
     <div style="background:${P};color:#fff;padding:14px 20px"><div style="font-size:17px;font-weight:700">Định hướng cho người thuyết trình</div><div style="font-size:12px;opacity:.9">TÀI LIỆU NỘI BỘ — KHÔNG GỬI CHO KHÁCH. Đây là tờ nhắc riêng cho người pitch.</div></div>
     <div style="padding:8px 20px 22px">
       ${card('Bối cảnh buổi trình bày',ctxBar)}
+      ${industryInsight}
       ${card('Thông điệp chủ đạo',msgCard)}
       ${card('Bản đồ người nghe theo DMU',dmuCard)}
       ${card('Cách nói với từng người nghe',stakeholderNotes)}
       ${card('Kịch bản và phân bổ thời gian',flowCard)}
       ${card('Câu hỏi khó và hướng trả lời có cơ sở',qaCard)}
-      ${negotiationCard}${industryInsight}${glossary}${sensitive}
+      ${negotiationCard}${glossary}${sensitive}
       ${card('Chốt hạ và kêu gọi hành động',`<div style="font-size:13px;line-height:1.7">${closing}</div>`)}
     </div>
   </div>`;
